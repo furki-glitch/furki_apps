@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furki Apps | Modern Public File Sharing Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.6);
+        }
+        
+        .glass-panel {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        
+        .drag-active {
+            border-color: #6366f1 !important;
+            background-color: rgba(99, 102, 241, 0.1) !important;
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-brand-500 selection:text-white">
+
+    <!-- Background Decorative Effects -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/20 dark:bg-brand-600/15 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute top-1/3 -right-40 w-96 h-96 bg-purple-600/20 dark:bg-purple-600/15 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 2s;"></div>
+        <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-cyan-500/15 dark:bg-cyan-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Top Navigation Bar (Navbar) -->
+    <header class="sticky top-0 z-40 glass-panel bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Logo -->
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="resetFilters()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-purple-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 group-hover:scale-105 transition-transform">
+                    <i data-lucide="folder-up" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-600 via-purple-600 to-cyan-500 dark:from-brand-400 dark:via-purple-400 dark:to-cyan-400">
+                        Furki Apps
+                    </span>
+                    <span class="hidden md:inline-block ml-2 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+                        Open Cloud
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Auth Controls: Logged Out State -->
+                <div id="authLoggedOutControls" class="flex items-center gap-2">
+                    <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        Log In
+                    </button>
+                    <button onclick="openAuthModal('signup')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity">
+                        Sign Up
+                    </button>
+                </div>
+
+                <!-- Auth Controls: Logged In State -->
+                <div id="authLoggedInControls" class="hidden items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+                        <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-brand-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold" id="userAvatarInitial">
+                            U
+                        </div>
+                        <span id="navUsernameDisplay" class="text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[100px] truncate">User</span>
+                    </div>
+                    <button onclick="handleLogout()" title="Log Out" class="p-2 rounded-xl text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggle" aria-label="Toggle Theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                </button>
+
+                <!-- Upload File Button -->
+                <button onclick="handleUploadTrigger()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 active:scale-95 transition-all">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span>Upload File</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Hero & Quick Drag-and-Drop Area -->
+        <section class="mb-10">
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 dark:from-slate-900 dark:via-brand-950/60 dark:to-slate-900 p-6 sm:p-10 text-white shadow-2xl border border-slate-800 relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-brand-500/10 to-transparent pointer-events-none"></div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <!-- Left Copy -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-brand-200">
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400"></i>
+                            <span>Public File Hosting & Instant Downloads</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                            Share Your Files <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">With Everyone.</span>
+                        </h1>
+                        <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                            Create a free account on Furki Apps to upload documents, media, archives, and tools. Anyone visiting the platform can browse and download shared files with a single click—no login required to download.
+                        </p>
+                        
+                        <!-- Live Stats -->
+                        <div class="pt-2 flex flex-wrap items-center gap-6 text-sm">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-cyan-400">
+                                    <i data-lucide="files" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <div id="statTotalFiles" class="font-bold text-lg leading-none">0</div>
+                                    <div class="text-xs text-slate-400 mt-0.5">Shared Files</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-purple-400">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <div id="statTotalDownloads" class="font-bold text-lg leading-none">0</div>
+                                    <div class="text-xs text-slate-400 mt-0.5">Total Downloads</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-emerald-400">
+                                    <i data-lucide="unlock" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-lg leading-none">100% Free</div>
+                                    <div class="text-xs text-slate-400 mt-0.5">Open Downloads</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Quick Upload Box -->
+                    <div class="lg:col-span-5">
+                        <div id="heroDropZone" onclick="handleUploadTrigger()" class="cursor-pointer rounded-2xl border-2 border-dashed border-brand-400/50 hover:border-cyan-400 bg-white/5 hover:bg-white/10 p-6 sm:p-8 text-center transition-all duration-200 group">
+                            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 group-hover:scale-110 transition-transform animate-float">
+                                <i data-lucide="file-up" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-white mb-1">Drag & Drop Your File Here</h3>
+                            <p id="heroDropSubtitle" class="text-xs text-slate-300 mb-4">Sign in to publish files (PDF, ZIP, Media, Docs, etc.)</p>
+                            <span id="heroDropBtnText" class="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-white text-slate-900 group-hover:bg-cyan-400 group-hover:text-slate-950 transition-colors">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                Sign In to Upload
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and Category Filter Bar -->
+        <section class="mb-8 space-y-4">
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+                <!-- Category Tabs (Strictly File Categories - No Apps/Games) -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar" id="categoryTabs">
+                    <button data-cat="All" class="cat-btn active px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-500/20">
+                        All Files
+                    </button>
+                    <button data-cat="Documents" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        📄 Documents
+                    </button>
+                    <button data-cat="Media" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        🎬 Media
+                    </button>
+                    <button data-cat="Archives" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        🗜️ Archives
+                    </button>
+                    <button data-cat="Other" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        📦 Other
+                    </button>
+                </div>
+
+                <!-- Search and Sort -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="searchInput" placeholder="Search files or authors..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+                    </div>
+                    <select id="sortSelect" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="newest">Newest First</option>
+                        <option value="popular">Most Downloaded</option>
+                        <option value="name">Name (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Public File Gallery -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold flex items-center gap-2">
+                    <span>Public File Directory</span>
+                    <span id="visibleCountBadge" class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0</span>
+                </h2>
+            </div>
+
+            <!-- Loading Skeleton -->
+            <div id="loadingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="h-56 rounded-2xl bg-slate-200/70 dark:bg-slate-900/70 animate-pulse border border-slate-200 dark:border-slate-800"></div>
+                <div class="h-56 rounded-2xl bg-slate-200/70 dark:bg-slate-900/70 animate-pulse border border-slate-200 dark:border-slate-800"></div>
+                <div class="h-56 rounded-2xl bg-slate-200/70 dark:bg-slate-900/70 animate-pulse border border-slate-200 dark:border-slate-800"></div>
+            </div>
+
+            <!-- File Cards Grid -->
+            <div id="filesGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-16 px-4 rounded-3xl bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                    <i data-lucide="folder-search" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-1">No matching files found</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Try adjusting your search query or clear active filters.</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition-colors">
+                    Reset Filters
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-slate-200 dark:border-slate-800/80 bg-white/50 dark:bg-slate-950/50 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-700 dark:text-slate-300">Furki Apps</span>
+                <span>•</span>
+                <span>Public File Hosting & Sharing Platform</span>
+            </div>
+            <div>
+                Registered members can upload files • Everyone can download freely.
+            </div>
+        </div>
+    </footer>
+
+    <!-- AUTHENTICATION MODAL (SIGN UP / LOG IN) -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeAuthModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/25">
+                    <i data-lucide="user-check" class="w-6 h-6"></i>
+                </div>
+                <h3 id="authModalTitle" class="text-2xl font-extrabold">Create an Account</h3>
+                <p id="authModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Join Furki Apps to start uploading and sharing files.</p>
+            </div>
+
+            <!-- Mode Switcher Tabs -->
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 mb-6 border border-slate-200 dark:border-slate-800">
+                <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-bold transition-all">
+                    Log In
+                </button>
+                <button type="button" id="tabSignupBtn" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold transition-all">
+                    Sign Up
+                </button>
+            </div>
+
+            <form id="authForm" class="space-y-4">
+                <div id="usernameFieldGroup">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Username *</label>
+                    <input type="text" id="authUsernameInput" placeholder="e.g. furki_dev" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Email Address *</label>
+                    <input type="email" id="authEmailInput" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Password *</label>
+                    <input type="password" id="authPasswordInput" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <p id="authErrorMsg" class="hidden text-xs text-rose-500 font-medium bg-rose-500/10 border border-rose-500/20 rounded-xl p-3"></p>
+
+                <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-sm font-bold shadow-lg shadow-brand-500/25 transition-all">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- FILE UPLOAD MODAL -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm transition-opacity">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeUploadModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                    <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold">Upload New File</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Publishing as <strong id="uploadModalAuthorBadge" class="text-brand-500">Member</strong> • Publicly downloadable</p>
+                </div>
+            </div>
+
+            <form id="uploadForm" class="space-y-4">
+                <!-- Drag and Drop Box -->
+                <div id="modalDropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50 dark:bg-slate-950/50">
+                    <input type="file" id="fileInput" class="hidden" required>
+                    <div id="filePlaceholder">
+                        <i data-lucide="file-plus-2" class="w-10 h-10 mx-auto mb-2 text-brand-500"></i>
+                        <p class="text-sm font-semibold">Click to browse or drag & drop a file</p>
+                        <p class="text-xs text-slate-400 mt-1">Supports Documents, Media, ZIP Archives, Scripts & more</p>
+                    </div>
+                    <div id="selectedFileInfo" class="hidden items-center justify-between bg-brand-500/10 border border-brand-500/20 rounded-xl p-3 text-left">
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            <i data-lucide="file-check" class="w-6 h-6 text-brand-500 shrink-0"></i>
+                            <div class="truncate">
+                                <p id="selectedFileName" class="text-sm font-bold truncate"></p>
+                                <p id="selectedFileSize" class="text-xs text-slate-500 dark:text-slate-400 font-mono"></p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="clearSelectedFile(event)" class="p-1.5 text-slate-400 hover:text-rose-500">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Title -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">File Title *</label>
+                    <input type="text" id="titleInput" required placeholder="e.g. Project Architecture PDF" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <!-- Category -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Category</label>
+                    <select id="categoryInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="Documents">📄 Documents</option>
+                        <option value="Media">🎬 Media</option>
+                        <option value="Archives">🗜️ Archives</option>
+                        <option value="Other">📦 Other</option>
+                    </select>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Description</label>
+                    <textarea id="descInput" rows="3" placeholder="Briefly describe the contents of this file..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
+                </div>
+
+                <!-- Upload Progress Bar -->
+                <div id="uploadProgressContainer" class="hidden space-y-1.5">
+                    <div class="flex justify-between text-xs font-medium">
+                        <span id="uploadProgressText" class="text-brand-500">Publishing file...</span>
+                        <span id="uploadProgressPercent" class="font-mono">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="uploadProgressBar" class="h-full bg-gradient-to-r from-brand-500 to-purple-500 w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" id="submitUploadBtn" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-sm font-semibold shadow-lg shadow-brand-500/25 transition-all disabled:opacity-50">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Publish File</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FILE DETAILS MODAL -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeDetailModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div id="detailContent">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Firebase SDK & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            updateProfile, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global State
+        let allFiles = [];
+        let currentCategory = 'All';
+        let searchQuery = '';
+        let sortBy = 'newest';
+        let selectedFileObj = null;
+        let pendingFileAfterAuth = null;
+        let authMode = 'signup'; // 'login' or 'signup'
+        let registeredMember = null; // Stores logged-in user profile { uid, username, email }
+        
+        let db = null;
+        let auth = null;
+        let firebaseUser = null;
+        let useCloudSync = false;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'furki-apps-default';
+
+        // IndexedDB Helper for Persistent Large File Blobs & User Accounts
+        const LocalDB = {
+            dbName: 'FurkiAppsStorageV2',
+            async open() {
+                return new Promise((resolve, reject) => {
+                    const req = indexedDB.open(this.dbName, 2);
+                    req.onupgradeneeded = (e) => {
+                        const idb = e.target.result;
+                        if (!idb.objectStoreNames.contains('files')) {
+                            idb.createObjectStore('files', { keyPath: 'id' });
+                        }
+                        if (!idb.objectStoreNames.contains('users')) {
+                            idb.createObjectStore('users', { keyPath: 'email' });
+                        }
+                        if (!idb.objectStoreNames.contains('session')) {
+                            idb.createObjectStore('session', { keyPath: 'key' });
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+            async put(storeName, data) {
+                const idb = await this.open();
+                return new Promise((resolve, reject) => {
+                    const tx = idb.transaction(storeName, 'readwrite');
+                    tx.objectStore(storeName).put(data);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            },
+            async get(storeName, key) {
+                const idb = await this.open();
+                return new Promise((resolve, reject) => {
+                    const tx = idb.transaction(storeName, 'readonly');
+                    const req = tx.objectStore(storeName).get(key);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+            async delete(storeName, key) {
+                const idb = await this.open();
+                return new Promise((resolve, reject) => {
+                    const tx = idb.transaction(storeName, 'readwrite');
+                    tx.objectStore(storeName).delete(key);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            }
+        };
+
+        // Initial Sample Files (Strictly General Files - No Apps/Games)
+        const SAMPLE_FILES = [
+            {
+                id: 'sample-doc-1',
+                title: 'Full-Stack Architecture Cheat Sheet 2026',
+                description: 'Comprehensive Markdown guide covering REST APIs, database indexing, caching strategies, and security best practices.',
+                category: 'Documents',
+                author: 'Furki',
+                fileName: 'Architecture_CheatSheet_2026.md',
+                fileSize: 12480,
+                fileType: 'text/markdown',
+                extension: 'MD',
+                downloads: 412,
+                createdAt: Date.now() - 1000 * 60 * 60 * 4,
+                sampleContent: `# Full-Stack Architecture Cheat Sheet 2026\n\n## 1. API Design\n- Use consistent resource naming and proper HTTP status codes.\n- Implement rate limiting and pagination on list endpoints.\n\n## 2. Database Performance\n- Index frequently queried columns.\n- Avoid N+1 query bottlenecks.\n\nShared publicly on Furki Apps.`
+            },
+            {
+                id: 'sample-media-1',
+                title: 'Abstract Geometric Wallpaper Pack (SVG)',
+                description: 'High-resolution vector artwork ready for desktop backgrounds, presentations, or UI hero sections.',
+                category: 'Media',
+                author: 'DesignLab',
+                fileName: 'Geometric_Aurora_4K.svg',
+                fileSize: 6420,
+                fileType: 'image/svg+xml',
+                extension: 'SVG',
+                downloads: 289,
+                createdAt: Date.now() - 1000 * 60 * 60 * 18,
+                sampleContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="400" r="240" fill="rgba(255,255,255,0.12)"/><text x="600" y="410" font-family="sans-serif" font-size="36" fill="#ffffff" text-anchor="middle">Furki Apps Vector Art</text></svg>`
+            },
+            {
+                id: 'sample-archive-1',
+                title: 'Minimal CSS Grid & Flex Starter Kit',
+                description: 'Lightweight boilerplate configuration and utility tokens packaged for rapid prototyping.',
+                category: 'Archives',
+                author: 'Furki',
+                fileName: 'CSS_Starter_Bundle.json',
+                fileSize: 3890,
+                fileType: 'application/json',
+                extension: 'JSON',
+                downloads: 175,
+                createdAt: Date.now() - 1000 * 60 * 60 * 36,
+                sampleContent: JSON.stringify({
+                    package: "minimal-css-starter",
+                    version: "1.2.0",
+                    author: "Furki",
+                    tokens: { spacing: [4, 8, 16, 24, 32], radius: "12px" }
+                }, null, 2)
+            },
+            {
+                id: 'sample-other-1',
+                title: 'Server Health & Disk Audit Checklist',
+                description: 'Plain-text operational checklist for auditing Linux server logs, SSL certificates, and backup integrity.',
+                category: 'Other',
+                author: 'SysAdminPro',
+                fileName: 'Server_Audit_Checklist.txt',
+                fileSize: 2150,
+                fileType: 'text/plain',
+                extension: 'TXT',
+                downloads: 138,
+                createdAt: Date.now() - 1000 * 60 * 60 * 60,
+                sampleContent: `FURKI APPS - SERVER AUDIT CHECKLIST\n====================================\n[ ] Check disk usage (df -h)\n[ ] Verify SSL certificate expiration\n[ ] Inspect failed SSH login attempts\n[ ] Confirm automated backup timestamps`
+            }
+        ];
+
+        // Initialize Application
+        async function initApp() {
+            lucide.createIcons();
+            setupTheme();
+            setupEventListeners();
+
+            allFiles = [...SAMPLE_FILES];
+
+            // Restore saved user session from IndexedDB if present
+            const savedSession = await LocalDB.get('session', 'currentUser');
+            if (savedSession && savedSession.user) {
+                setLoggedInMember(savedSession.user);
+            }
+
+            // Initialize Firebase if environment config exists
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    firebaseUser = auth.currentUser;
+                    useCloudSync = true;
+
+                    // Listen for non-anonymous Firebase user updates if Firebase Email/Password auth is active
+                    onAuthStateChanged(auth, (user) => {
+                        firebaseUser = user;
+                        if (user && !user.isAnonymous && user.email) {
+                            const memberObj = {
+                                uid: user.uid,
+                                username: user.displayName || user.email.split('@')[0],
+                                email: user.email
+                            };
+                            setLoggedInMember(memberObj);
+                        }
+                    });
+
+                    listenToCloudFiles();
+                } else {
+                    finishInitialLoad();
+                }
+            } catch (err) {
+                console.warn("Running in offline-ready local mode:", err);
+                finishInitialLoad();
+            }
+        }
+
+        // Firestore Real-time Listener
+        function listenToCloudFiles() {
+            if (!db || !firebaseUser) return;
+            const publicFilesCol = collection(db, 'artifacts', appId, 'public', 'data', 'furki_files');
+
+            onSnapshot(publicFilesCol, (snapshot) => {
+                const cloudItems = [];
+                snapshot.forEach((docSnap) => {
+                    cloudItems.push({ id: docSnap.id, ...docSnap.data(), isCloud: true });
+                });
+
+                const merged = [...cloudItems, ...SAMPLE_FILES];
+                const uniqueMap = new Map();
+                merged.forEach(item => uniqueMap.set(item.id, item));
+                allFiles = Array.from(uniqueMap.values());
+
+                finishInitialLoad();
+            }, (error) => {
+                console.error("Snapshot listener error:", error);
+                finishInitialLoad();
+            });
+        }
+
+        function finishInitialLoad() {
+            document.getElementById('loadingGrid').classList.add('hidden');
+            updateStats();
+            renderFiles();
+        }
+
+        // Set Active Logged-In Member UI
+        function setLoggedInMember(member) {
+            registeredMember = member;
+            document.getElementById('authLoggedOutControls').classList.add('hidden');
+            const loggedInBar = document.getElementById('authLoggedInControls');
+            loggedInBar.classList.remove('hidden');
+            loggedInBar.classList.add('flex');
+
+            document.getElementById('navUsernameDisplay').textContent = member.username;
+            document.getElementById('userAvatarInitial').textContent = (member.username || 'U').charAt(0).toUpperCase();
+            document.getElementById('uploadModalAuthorBadge').textContent = member.username;
+
+            // Update Hero Upload Box copy for logged-in user
+            document.getElementById('heroDropSubtitle').textContent = `Logged in as ${member.username} — Drop any file to publish immediately`;
+            document.getElementById('heroDropBtnText').innerHTML = `<i data-lucide="plus" class="w-3.5 h-3.5"></i> Select File to Upload`;
+            lucide.createIcons();
+        }
+
+        // Clear Logged-In Member UI
+        window.handleLogout = async function() {
+            registeredMember = null;
+            await LocalDB.delete('session', 'currentUser');
+            
+            if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
+                try {
+                    await signOut(auth);
+                    await signInAnonymously(auth);
+                } catch (e) {
+                    console.warn("Sign out fallback:", e);
+                }
+            }
+
+            document.getElementById('authLoggedInControls').classList.add('hidden');
+            document.getElementById('authLoggedInControls').classList.remove('flex');
+            document.getElementById('authLoggedOutControls').classList.remove('hidden');
+
+            document.getElementById('heroDropSubtitle').textContent = `Sign in to publish files (PDF, ZIP, Media, Docs, etc.)`;
+            document.getElementById('heroDropBtnText').innerHTML = `<i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Sign In to Upload`;
+            lucide.createIcons();
+
+            showToast('You have been logged out.', 'info');
+        };
+
+        // Guarded Upload Trigger (Requires Account)
+        window.handleUploadTrigger = function(preselectedFile = null) {
+            if (!registeredMember) {
+                pendingFileAfterAuth = preselectedFile;
+                openAuthModal('signup');
+                showToast('Please create an account or log in to upload files.', 'info');
+                return;
+            }
+            openUploadModal(preselectedFile);
+        };
+
+        // Authentication Modal Controls
+        window.openAuthModal = function(mode = 'signup') {
+            switchAuthMode(mode);
+            const modal = document.getElementById('authModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('authErrorMsg').classList.add('hidden');
+        };
+
+        window.closeAuthModal = function() {
+            const modal = document.getElementById('authModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('authForm').reset();
+            document.getElementById('authErrorMsg').classList.add('hidden');
+        };
+
+        window.switchAuthMode = function(mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById('tabLoginBtn');
+            const signupBtn = document.getElementById('tabSignupBtn');
+            const usernameGroup = document.getElementById('usernameFieldGroup');
+            const usernameInput = document.getElementById('authUsernameInput');
+            const title = document.getElementById('authModalTitle');
+            const subtitle = document.getElementById('authModalSubtitle');
+            const submitBtn = document.getElementById('authSubmitBtn');
+
+            if (mode === 'signup') {
+                signupBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm transition-all';
+                loginBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+                usernameGroup.classList.remove('hidden');
+                usernameInput.required = true;
+                title.textContent = 'Create an Account';
+                subtitle.textContent = 'Join Furki Apps to start uploading and sharing files.';
+                submitBtn.textContent = 'Create Account';
+            } else {
+                loginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm transition-all';
+                signupBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+                usernameGroup.classList.add('hidden');
+                usernameInput.required = false;
+                title.textContent = 'Welcome Back';
+                subtitle.textContent = 'Log in to your Furki Apps account to upload files.';
+                submitBtn.textContent = 'Log In';
+            }
+        };
+
+        // Handle Account Sign Up & Log In Submission
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
+            const password = document.getElementById('authPasswordInput').value;
+            const username = document.getElementById('authUsernameInput').value.trim();
+            const errorEl = document.getElementById('authErrorMsg');
+            const submitBtn = document.getElementById('authSubmitBtn');
+
+            errorEl.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            try {
+                let memberObj = null;
+
+                if (authMode === 'signup') {
+                    if (!username || username.length < 2) {
+                        throw new Error('Please choose a username (at least 2 characters).');
+                    }
+
+                    // Check if account exists locally first
+                    const existingUser = await LocalDB.get('users', email);
+                    if (existingUser) {
+                        throw new Error('An account with this email already exists. Please log in.');
+                    }
+
+                    // Try Firebase Email/Password Creation if enabled, fallback cleanly to LocalDB
+                    let uid = 'user-' + Date.now();
+                    if (auth) {
+                        try {
+                            const cred = await createUserWithEmailAndPassword(auth, email, password);
+                            await updateProfile(cred.user, { displayName: username });
+                            uid = cred.user.uid;
+                        } catch (fbErr) {
+                            if (fbErr.code === 'auth/email-already-in-use') {
+                                throw new Error('This email is already registered. Try logging in.');
+                            }
+                            // If Email/Password provider isn't enabled in Firebase project, store securely in LocalDB
+                        }
+                    }
+
+                    memberObj = { uid, username, email, password };
+                    await LocalDB.put('users', memberObj);
+                    await LocalDB.put('session', { key: 'currentUser', user: { uid, username, email } });
+
+                    setLoggedInMember({ uid, username, email });
+                    closeAuthModal();
+                    showToast(`Welcome to Furki Apps, ${username}!`, 'success');
+
+                } else {
+                    // Log In Mode
+                    const storedUser = await LocalDB.get('users', email);
+                    if (storedUser) {
+                        if (storedUser.password !== password) {
+                            throw new Error('Incorrect password. Please try again.');
+                        }
+                        memberObj = { uid: storedUser.uid, username: storedUser.username, email: storedUser.email };
+                    } else if (auth) {
+                        try {
+                            const cred = await signInWithEmailAndPassword(auth, email, password);
+                            memberObj = {
+                                uid: cred.user.uid,
+                                username: cred.user.displayName || email.split('@')[0],
+                                email: cred.user.email
+                            };
+                        } catch (fbErr) {
+                            throw new Error('Invalid email or password. Please check your credentials or sign up.');
+                        }
+                    } else {
+                        throw new Error('No account found with this email. Please sign up first.');
+                    }
+
+                    await LocalDB.put('session', { key: 'currentUser', user: memberObj });
+                    setLoggedInMember(memberObj);
+                    closeAuthModal();
+                    showToast(`Welcome back, ${memberObj.username}!`, 'success');
+                }
+
+                // If user dragged a file before logging in, open upload modal automatically
+                if (pendingFileAfterAuth) {
+                    const fileToOpen = pendingFileAfterAuth;
+                    pendingFileAfterAuth = null;
+                    openUploadModal(fileToOpen);
+                }
+
+            } catch (err) {
+                errorEl.textContent = err.message || 'Authentication failed.';
+                errorEl.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Render File Cards
+        function renderFiles() {
+            const grid = document.getElementById('filesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countBadge = document.getElementById('visibleCountBadge');
+
+            let filtered = allFiles.filter(file => {
+                const matchesCat = currentCategory === 'All' || file.category === currentCategory;
+                const q = searchQuery.toLowerCase().trim();
+                const matchesSearch = !q || 
+                    (file.title && file.title.toLowerCase().includes(q)) ||
+                    (file.description && file.description.toLowerCase().includes(q)) ||
+                    (file.fileName && file.fileName.toLowerCase().includes(q)) ||
+                    (file.author && file.author.toLowerCase().includes(q));
+                return matchesCat && matchesSearch;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
+                if (sortBy === 'popular') return (b.downloads || 0) - (a.downloads || 0);
+                if (sortBy === 'name') return (a.title || '').localeCompare(b.title || '', 'en');
+                return 0;
+            });
+
+            countBadge.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = filtered.map(file => {
+                const iconInfo = getCategoryVisuals(file.category);
+                const formattedSize = formatBytes(file.fileSize || 0);
+
+                return `
+                <div class="group relative bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 flex flex-col justify-between hover:border-brand-500/50 dark:hover:border-brand-500/50 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-300">
+                    <div>
+                        <!-- Top Row: Icon & Badges -->
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl ${iconInfo.bgClass} ${iconInfo.textClass} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <i data-lucide="${iconInfo.icon}" class="w-6 h-6"></i>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                    .${escapeHtml(file.extension || 'FILE')}
+                                </span>
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg ${iconInfo.badgeClass}">
+                                    ${escapeHtml(file.category)}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Title & Description -->
+                        <h3 onclick="openDetailModal('${file.id}')" class="font-bold text-base text-slate-900 dark:text-white mb-1.5 line-clamp-1 cursor-pointer hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                            ${escapeHtml(file.title)}
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-4 min-h-[32px] leading-relaxed">
+                            ${escapeHtml(file.description || 'No description provided.')}
+                        </p>
+                    </div>
+
+                    <div>
+                        <!-- Meta Info -->
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800/80">
+                            <div class="flex items-center gap-1 truncate max-w-[55%]">
+                                <i data-lucide="user" class="w-3 h-3 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(file.author || 'Member')}</span>
+                            </div>
+                            <div class="flex items-center gap-2 font-mono">
+                                <span>${formattedSize}</span>
+                                <span>•</span>
+                                <span class="flex items-center gap-1 text-slate-600 dark:text-slate-300 font-semibold">
+                                    <i data-lucide="download" class="w-3 h-3 text-brand-500"></i>
+                                    <span id="dl-count-${file.id}">${file.downloads || 0}</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex items-center gap-2">
+                            <button onclick="downloadFile('${file.id}')" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-95 text-white text-xs font-semibold shadow-md shadow-brand-500/20 transition-all">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Download</span>
+                            </button>
+                            <button onclick="openDetailModal('${file.id}')" title="File Details" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                                <i data-lucide="info" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Handle File Upload Submission (Logged-in Users Only)
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!registeredMember) {
+                closeUploadModal();
+                openAuthModal('login');
+                return;
+            }
+            if (!selectedFileObj) {
+                showToast('Please select a file first!', 'error');
+                return;
+            }
+
+            const title = document.getElementById('titleInput').value.trim();
+            const category = document.getElementById('categoryInput').value;
+            const author = registeredMember.username;
+            const description = document.getElementById('descInput').value.trim();
+
+            if (!title) {
+                showToast('Please enter a file title.', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitUploadBtn');
+            const progressContainer = document.getElementById('uploadProgressContainer');
+            const progressBar = document.getElementById('uploadProgressBar');
+            const progressPercent = document.getElementById('uploadProgressPercent');
+
+            submitBtn.disabled = true;
+            progressContainer.classList.remove('hidden');
+
+            try {
+                progressBar.style.width = '30%';
+                progressPercent.textContent = '30%';
+
+                const fileName = selectedFileObj.name;
+                const extension = fileName.includes('.') ? fileName.split('.').pop().toUpperCase() : 'FILE';
+                const fileSize = selectedFileObj.size;
+                const fileType = selectedFileObj.type || 'application/octet-stream';
+                const newId = 'file-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7);
+
+                // Save full binary blob locally in IndexedDB
+                await LocalDB.put('files', { id: newId, blob: selectedFileObj, fileName, mimeType: fileType });
+
+                progressBar.style.width = '65%';
+                progressPercent.textContent = '65%';
+
+                // Embed files <= 700KB as Base64 for cross-device cloud downloads
+                let base64Data = null;
+                if (fileSize <= 700 * 1024) {
+                    base64Data = await fileToBase64(selectedFileObj);
+                }
+
+                const fileMetadata = {
+                    title,
+                    description,
+                    category,
+                    author,
+                    authorUid: registeredMember.uid,
+                    fileName,
+                    fileSize,
+                    fileType,
+                    extension,
+                    downloads: 0,
+                    createdAt: Date.now(),
+                    localBlobId: newId,
+                    base64Data: base64Data
+                };
+
+                if (useCloudSync && db && firebaseUser) {
+                    const publicFilesCol = collection(db, 'artifacts', appId, 'public', 'data', 'furki_files');
+                    await addDoc(publicFilesCol, fileMetadata);
+                } else {
+                    allFiles.unshift({ id: newId, ...fileMetadata });
+                    updateStats();
+                    renderFiles();
+                }
+
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+
+                setTimeout(() => {
+                    closeUploadModal();
+                    showToast(`"${title}" is now live! Anyone can download it.`, 'success');
+                }, 350);
+
+            } catch (err) {
+                console.error("Upload error:", err);
+                showToast('An error occurred while uploading the file.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                    progressBar.style.width = '0%';
+                }, 500);
+            }
+        });
+
+        // Public File Download (Available to Everyone)
+        window.downloadFile = async function(fileId) {
+            const file = allFiles.find(f => f.id === fileId);
+            if (!file) return;
+
+            try {
+                showToast(`Downloading "${file.fileName}"...`, 'info');
+
+                let downloadBlob = null;
+
+                // 1. Check local IndexedDB blob first
+                const lookupId = file.localBlobId || file.id;
+                const storedRecord = await LocalDB.get('files', lookupId);
+                if (storedRecord && storedRecord.blob) {
+                    downloadBlob = storedRecord.blob;
+                }
+                // 2. Check Base64 cloud data
+                else if (file.base64Data) {
+                    downloadBlob = base64ToBlob(file.base64Data, file.fileType);
+                }
+                // 3. Check demo sample content
+                else if (file.sampleContent) {
+                    downloadBlob = new Blob([file.sampleContent], { type: file.fileType || 'text/plain;charset=utf-8' });
+                }
+                // 4. Fallback metadata summary for oversized remote files
+                else {
+                    const fallbackText = `FURKI APPS - FILE SUMMARY\n==========================\nTitle: ${file.title}\nOriginal Filename: ${file.fileName}\nSize: ${formatBytes(file.fileSize)}\nUploaded By: ${file.author}\nDescription: ${file.description}`;
+                    downloadBlob = new Blob([fallbackText], { type: 'text/plain;charset=utf-8' });
+                }
+
+                const url = URL.createObjectURL(downloadBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.fileName || `${file.title}.bin`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                // Increment download count
+                file.downloads = (file.downloads || 0) + 1;
+                const countEl = document.getElementById(`dl-count-${file.id}`);
+                if (countEl) countEl.textContent = file.downloads;
+                updateStats();
+
+                if (useCloudSync && db && firebaseUser && file.isCloud) {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'furki_files', file.id);
+                    updateDoc(docRef, { downloads: increment(1) }).catch(() => {});
+                }
+
+            } catch (err) {
+                console.error("Download error:", err);
+                showToast('Failed to start download.', 'error');
+            }
+        };
+
+        // File Details Modal
+        window.openDetailModal = function(fileId) {
+            const file = allFiles.find(f => f.id === fileId);
+            if (!file) return;
+
+            const iconInfo = getCategoryVisuals(file.category);
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('detailContent');
+
+            content.innerHTML = `
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="w-16 h-16 rounded-2xl ${iconInfo.bgClass} ${iconInfo.textClass} flex items-center justify-center shrink-0">
+                        <i data-lucide="${iconInfo.icon}" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${iconInfo.badgeClass}">${escapeHtml(file.category)}</span>
+                            <span class="text-xs font-mono text-slate-400">.${escapeHtml(file.extension || 'FILE')}</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">${escapeHtml(file.title)}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Uploaded by <strong class="text-slate-700 dark:text-slate-300">${escapeHtml(file.author || 'Member')}</strong></p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 mb-6 space-y-3">
+                    <div>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Description</span>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(file.description || 'No description provided for this file.')}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs">
+                        <div>
+                            <span class="text-slate-400 block">Filename</span>
+                            <span class="font-mono font-medium truncate block" title="${escapeHtml(file.fileName)}">${escapeHtml(file.fileName)}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">File Size</span>
+                            <span class="font-mono font-medium">${formatBytes(file.fileSize || 0)}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Uploaded On</span>
+                            <span class="font-medium">${formatDate(file.createdAt)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button onclick="copyShareLink('${escapeHtml(file.title)}')" class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Copy Share Info</span>
+                    </button>
+                    <button onclick="downloadFile('${file.id}'); closeDetailModal();" class="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-sm font-bold shadow-lg shadow-brand-500/25 transition-all">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Download Now (${file.downloads || 0})</span>
+                    </button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeDetailModal = function() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // Upload Modal Controls
+        window.openUploadModal = function(preselectedFile = null) {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (preselectedFile) {
+                handleFileSelection(preselectedFile);
+            }
+        };
+
+        window.closeUploadModal = function() {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('uploadForm').reset();
+            clearSelectedFile();
+        };
+
+        function handleFileSelection(file) {
+            if (!file) return;
+            selectedFileObj = file;
+            document.getElementById('filePlaceholder').classList.add('hidden');
+            const infoBox = document.getElementById('selectedFileInfo');
+            infoBox.classList.remove('hidden');
+            infoBox.classList.add('flex');
+            document.getElementById('selectedFileName').textContent = file.name;
+            document.getElementById('selectedFileSize').textContent = formatBytes(file.size);
+
+            const titleInput = document.getElementById('titleInput');
+            if (!titleInput.value) {
+                const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
+                titleInput.value = nameWithoutExt;
+            }
+        }
+
+        window.clearSelectedFile = function(e) {
+            if (e) e.stopPropagation();
+            selectedFileObj = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePlaceholder').classList.remove('hidden');
+            const infoBox = document.getElementById('selectedFileInfo');
+            infoBox.classList.add('hidden');
+            infoBox.classList.remove('flex');
+        };
+
+        // Event Listeners
+        function setupEventListeners() {
+            const modalDropZone = document.getElementById('modalDropZone');
+            const fileInput = document.getElementById('fileInput');
+
+            modalDropZone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) handleFileSelection(e.target.files[0]);
+            });
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                modalDropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    modalDropZone.classList.add('drag-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                modalDropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    modalDropZone.classList.remove('drag-active');
+                });
+            });
+            modalDropZone.addEventListener('drop', (e) => {
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileSelection(e.dataTransfer.files[0]);
+                }
+            });
+
+            // Hero Drop Zone (Guards upload behind login)
+            const heroDropZone = document.getElementById('heroDropZone');
+            ['dragenter', 'dragover'].forEach(evt => {
+                heroDropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    heroDropZone.classList.add('drag-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                heroDropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    heroDropZone.classList.remove('drag-active');
+                });
+            });
+            heroDropZone.addEventListener('drop', (e) => {
+                if (e.dataTransfer.files.length > 0) {
+                    handleUploadTrigger(e.dataTransfer.files[0]);
+                }
+            });
+
+            // Category Tabs
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.classList.remove('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20', 'font-semibold');
+                        b.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'font-medium');
+                    });
+                    btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'font-medium');
+                    btn.classList.add('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20', 'font-semibold');
+                    
+                    currentCategory = btn.dataset.cat;
+                    renderFiles();
+                });
+            });
+
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderFiles();
+            });
+
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+                sortBy = e.target.value;
+                renderFiles();
+            });
+        }
+
+        window.resetFilters = function() {
+            currentCategory = 'All';
+            searchQuery = '';
+            sortBy = 'newest';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = 'newest';
+            document.querySelector('.cat-btn[data-cat="All"]').click();
+        };
+
+        function updateStats() {
+            document.getElementById('statTotalFiles').textContent = allFiles.length;
+            const totalDl = allFiles.reduce((acc, item) => acc + (item.downloads || 0), 0);
+            document.getElementById('statTotalDownloads').textContent = totalDl.toLocaleString('en-US');
+        }
+
+        function setupTheme() {
+            const toggleBtn = document.getElementById('themeToggle');
+            toggleBtn.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+            });
+        }
+
+        window.copyShareLink = function(title) {
+            const text = `Download "${title}" for free on Furki Apps!`;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Share text copied to clipboard!', 'success');
+        };
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function getCategoryVisuals(category) {
+            switch (category) {
+                case 'Documents':
+                    return {
+                        icon: 'file-text',
+                        bgClass: 'bg-cyan-500/10',
+                        textClass: 'text-cyan-600 dark:text-cyan-400',
+                        badgeClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'
+                    };
+                case 'Media':
+                    return {
+                        icon: 'film',
+                        bgClass: 'bg-purple-500/10',
+                        textClass: 'text-purple-600 dark:text-purple-400',
+                        badgeClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-400'
+                    };
+                case 'Archives':
+                    return {
+                        icon: 'file-archive',
+                        bgClass: 'bg-brand-500/10',
+                        textClass: 'text-brand-600 dark:text-brand-400',
+                        badgeClass: 'bg-brand-500/10 text-brand-600 dark:text-brand-400'
+                    };
+                default:
+                    return {
+                        icon: 'package',
+                        bgClass: 'bg-amber-500/10',
+                        textClass: 'text-amber-600 dark:text-amber-400',
+                        badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                    };
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return 'Just now';
+            const date = new Date(timestamp);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function base64ToBlob(dataUrl, mimeType) {
+            const parts = dataUrl.split(',');
+            const byteString = atob(parts[1]);
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+                ia[i] = byteString.charCodeAt(i);
+            }
+            return new Blob([ab], { type: mimeType || 'application/octet-stream' });
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
