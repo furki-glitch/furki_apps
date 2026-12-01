@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Furki Apps | Modern Public File Sharing Platform</title>
+    <title>Furki Apps | Open File & Live Code Sharing Platform</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -35,13 +35,13 @@
                         }
                     },
                     animation: {
-                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pulse-slow': 'pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                         'float': 'float 3s ease-in-out infinite',
                     },
                     keyframes: {
                         float: {
                             '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-6px)' },
+                            '50%': { transform: 'translateY(-5px)' },
                         }
                     }
                 }
@@ -58,11 +58,11 @@
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(99, 102, 241, 0.3);
+            background: rgba(99, 102, 241, 0.35);
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(99, 102, 241, 0.6);
+            background: rgba(99, 102, 241, 0.65);
         }
         
         .glass-panel {
@@ -72,143 +72,148 @@
         
         .drag-active {
             border-color: #6366f1 !important;
-            background-color: rgba(99, 102, 241, 0.1) !important;
+            background-color: rgba(99, 102, 241, 0.12) !important;
             transform: scale(1.01);
+        }
+
+        /* Monospace Editor Tab Size & Line Height */
+        textarea.code-editor {
+            tab-size: 4;
+            -moz-tab-size: 4;
+            line-height: 1.6;
         }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-brand-500 selection:text-white">
 
-    <!-- Background Decorative Effects -->
+    <!-- Ambient Background Glows -->
     <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <div class="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/20 dark:bg-brand-600/15 rounded-full blur-3xl animate-pulse-slow"></div>
         <div class="absolute top-1/3 -right-40 w-96 h-96 bg-purple-600/20 dark:bg-purple-600/15 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 2s;"></div>
         <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-cyan-500/15 dark:bg-cyan-500/10 rounded-full blur-3xl"></div>
     </div>
 
-    <!-- Top Navigation Bar (Navbar) -->
-    <header class="sticky top-0 z-40 glass-panel bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- Logo -->
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-panel bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
             <div class="flex items-center gap-3 cursor-pointer group" onclick="resetFilters()">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-purple-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 group-hover:scale-105 transition-transform">
-                    <i data-lucide="folder-up" class="w-5 h-5"></i>
+                    <i data-lucide="terminal-square" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <span class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-600 via-purple-600 to-cyan-500 dark:from-brand-400 dark:via-purple-400 dark:to-cyan-400">
                         Furki Apps
                     </span>
-                    <span class="hidden md:inline-block ml-2 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
-                        Open Cloud
+                    <span class="hidden md:inline-block ml-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        No Account Required
                     </span>
                 </div>
             </div>
 
-            <!-- Right Actions -->
+            <!-- Top Action Buttons -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Auth Controls: Logged Out State -->
-                <div id="authLoggedOutControls" class="flex items-center gap-2">
-                    <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                        Log In
-                    </button>
-                    <button onclick="openAuthModal('signup')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity">
-                        Sign Up
-                    </button>
-                </div>
+                <a href="#gallerySection" onclick="resetFilters()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs sm:text-sm transition-colors">
+                    <i data-lucide="layout-grid" class="w-4 h-4 text-brand-500"></i>
+                    <span>Browse Files</span>
+                </a>
 
-                <!-- Auth Controls: Logged In State -->
-                <div id="authLoggedInControls" class="hidden items-center gap-2 sm:gap-3">
-                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
-                        <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-brand-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold" id="userAvatarInitial">
-                            U
-                        </div>
-                        <span id="navUsernameDisplay" class="text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[100px] truncate">User</span>
-                    </div>
-                    <button onclick="handleLogout()" title="Log Out" class="p-2 rounded-xl text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <!-- Theme Toggle -->
-                <button id="themeToggle" aria-label="Toggle Theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
-                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                <button onclick="toggleCodeStudio(true)" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-700/80 font-semibold text-xs sm:text-sm transition-all shadow-sm active:scale-95">
+                    <i data-lucide="code-2" class="w-4 h-4 text-cyan-400"></i>
+                    <span>Write & Share Code</span>
                 </button>
 
-                <!-- Upload File Button -->
-                <button onclick="handleUploadTrigger()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 active:scale-95 transition-all">
+                <button onclick="openUploadModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 active:scale-95 transition-all">
                     <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                     <span>Upload File</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggle" aria-label="Toggle Theme" title="Toggle Dark / Light Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors border border-slate-200/70 dark:border-slate-700/70">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         
-        <!-- Hero & Quick Drag-and-Drop Area -->
-        <section class="mb-10">
-            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 dark:from-slate-900 dark:via-brand-950/60 dark:to-slate-900 p-6 sm:p-10 text-white shadow-2xl border border-slate-800 relative overflow-hidden">
+        <!-- Hero & Quick Upload Dropzone -->
+        <section>
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 dark:from-slate-900 dark:via-brand-950/70 dark:to-slate-900 p-6 sm:p-10 text-white shadow-2xl border border-slate-800 relative overflow-hidden">
                 <div class="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-brand-500/10 to-transparent pointer-events-none"></div>
                 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-                    <!-- Left Copy -->
+                    <!-- Hero Copy -->
                     <div class="lg:col-span-7 space-y-4">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-brand-200">
-                            <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400"></i>
-                            <span>Public File Hosting & Instant Downloads</span>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-cyan-300">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>No Sign-Up • Instant Downloads • Live Browser Coding</span>
                         </div>
                         <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-                            Share Your Files <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">With Everyone.</span>
+                            Upload Files, <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">Write Code Live</span> & Share with Everyone.
                         </h1>
                         <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-                            Create a free account on Furki Apps to upload documents, media, archives, and tools. Anyone visiting the platform can browse and download shared files with a single click—no login required to download.
+                            Furki Apps is an open, account-free file and code sharing hub. Drop any file to publish it right away, write and preview code directly in your browser, or download public files and snippets with a single click.
                         </p>
+
+                        <!-- Quick CTA Buttons -->
+                        <div class="pt-2 flex flex-wrap items-center gap-3">
+                            <button onclick="toggleCodeStudio(true)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition-all active:scale-95">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                <span>Open Live Code Editor</span>
+                            </button>
+                            <button onclick="openUploadModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold text-xs sm:text-sm transition-all">
+                                <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                                <span>Choose a File</span>
+                            </button>
+                        </div>
                         
                         <!-- Live Stats -->
-                        <div class="pt-2 flex flex-wrap items-center gap-6 text-sm">
+                        <div class="pt-3 flex flex-wrap items-center gap-6 text-sm border-t border-white/10">
                             <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-cyan-400">
+                                <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-cyan-400">
                                     <i data-lucide="files" class="w-4 h-4"></i>
                                 </div>
                                 <div>
-                                    <div id="statTotalFiles" class="font-bold text-lg leading-none">0</div>
-                                    <div class="text-xs text-slate-400 mt-0.5">Shared Files</div>
+                                    <div id="statTotalFiles" class="font-bold text-base leading-none">0</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">Shared Items</div>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-purple-400">
+                                <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-purple-400">
                                     <i data-lucide="download" class="w-4 h-4"></i>
                                 </div>
                                 <div>
-                                    <div id="statTotalDownloads" class="font-bold text-lg leading-none">0</div>
-                                    <div class="text-xs text-slate-400 mt-0.5">Total Downloads</div>
+                                    <div id="statTotalDownloads" class="font-bold text-base leading-none">0</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">Total Downloads</div>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-emerald-400">
-                                    <i data-lucide="unlock" class="w-4 h-4"></i>
+                                <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-emerald-400">
+                                    <i data-lucide="shield-off" class="w-4 h-4"></i>
                                 </div>
                                 <div>
-                                    <div class="font-bold text-lg leading-none">100% Free</div>
-                                    <div class="text-xs text-slate-400 mt-0.5">Open Downloads</div>
+                                    <div class="font-bold text-base leading-none">Anonymous</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">Zero Login Friction</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Right Quick Upload Box -->
+                    <!-- Drag & Drop Dropzone -->
                     <div class="lg:col-span-5">
-                        <div id="heroDropZone" onclick="handleUploadTrigger()" class="cursor-pointer rounded-2xl border-2 border-dashed border-brand-400/50 hover:border-cyan-400 bg-white/5 hover:bg-white/10 p-6 sm:p-8 text-center transition-all duration-200 group">
+                        <div id="heroDropZone" onclick="openUploadModal()" class="cursor-pointer rounded-2xl border-2 border-dashed border-brand-400/50 hover:border-cyan-400 bg-white/5 hover:bg-white/10 p-6 sm:p-8 text-center transition-all duration-200 group">
                             <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 group-hover:scale-110 transition-transform animate-float">
-                                <i data-lucide="file-up" class="w-7 h-7"></i>
+                                <i data-lucide="upload-cloud" class="w-7 h-7"></i>
                             </div>
                             <h3 class="font-bold text-lg text-white mb-1">Drag & Drop Your File Here</h3>
-                            <p id="heroDropSubtitle" class="text-xs text-slate-300 mb-4">Sign in to publish files (PDF, ZIP, Media, Docs, etc.)</p>
-                            <span id="heroDropBtnText" class="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-white text-slate-900 group-hover:bg-cyan-400 group-hover:text-slate-950 transition-colors">
-                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                                Sign In to Upload
+                            <p class="text-xs text-slate-300 mb-4">Documents, Media, Archives, Code & more — Publish instantly without an account</p>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-white text-slate-900 group-hover:bg-cyan-400 group-hover:text-slate-950 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                Select & Upload File
                             </span>
                         </div>
                     </div>
@@ -216,35 +221,152 @@
             </div>
         </section>
 
-        <!-- Search and Category Filter Bar -->
-        <section class="mb-8 space-y-4">
-            <div class="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
-                <!-- Category Tabs (Strictly File Categories - No Apps/Games) -->
-                <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar" id="categoryTabs">
-                    <button data-cat="All" class="cat-btn active px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-500/20">
+        <!-- INTERACTIVE LIVE CODE EDITOR STUDIO -->
+        <section id="codeStudioSection" class="hidden scroll-mt-20">
+            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+                <!-- Studio Header -->
+                <div class="px-5 py-4 bg-slate-100/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
+                            <i data-lucide="code-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-extrabold text-base sm:text-lg flex items-center gap-2">
+                                <span>Live Code Editor & Preview</span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-500/10 text-brand-600 dark:text-brand-400">Browser Studio</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Write code, test it in the preview pane, download it, or publish it to Furki Apps.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Language Selector -->
+                        <select id="codeLangSelect" onchange="handleLanguageChange()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="txt">Plain Text</option>
+                        </select>
+
+                        <!-- Run / Refresh Preview -->
+                        <button type="button" onclick="runCodePreview(true)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition-all active:scale-95">
+                            <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                            <span>Run / Refresh Preview</span>
+                        </button>
+
+                        <!-- Close Studio -->
+                        <button type="button" onclick="toggleCodeStudio(false)" title="Close Code Editor" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Split View: Editor on Left / Live Preview on Right -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 border-b border-slate-200 dark:border-slate-800">
+                    <!-- Editor Pane -->
+                    <div class="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-100">
+                        <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                <span id="editorActiveFileLabel" class="ml-2 text-slate-300 font-semibold">index.html</span>
+                            </div>
+                            <button type="button" onclick="loadTemplateStarter()" class="text-cyan-400 hover:text-cyan-300 underline">
+                                Load Starter Template
+                            </button>
+                        </div>
+                        <textarea id="liveCodeInput" spellcheck="false" placeholder="Write your code here..." class="code-editor w-full h-80 sm:h-96 p-4 bg-slate-950 text-emerald-300 font-mono text-xs sm:text-sm focus:outline-none resize-y"></textarea>
+                    </div>
+
+                    <!-- Preview Pane -->
+                    <div class="flex flex-col bg-white dark:bg-slate-900">
+                        <div class="px-4 py-2 bg-slate-100 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <span id="previewPaneTitle" class="flex items-center gap-1.5">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-brand-500"></i>
+                                Live Browser Preview
+                            </span>
+                            <span id="previewStatusBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                Ready
+                            </span>
+                        </div>
+                        
+                        <!-- Sandboxed Iframe for Web Preview -->
+                        <iframe id="livePreviewFrame" sandbox="allow-scripts" class="w-full h-80 sm:h-96 bg-white border-0"></iframe>
+                        
+                        <!-- Formatted Preview for Python / Plain Text -->
+                        <div id="formattedCodePreview" class="hidden w-full h-80 sm:h-96 p-4 overflow-auto bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm whitespace-pre-wrap"></div>
+                    </div>
+                </div>
+
+                <!-- Code Metadata & Publishing Actions -->
+                <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-950/40">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Snippet / Project Title</label>
+                            <input type="text" id="studioTitleInput" placeholder="e.g. Interactive Color Card" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">File Name *</label>
+                            <input type="text" id="studioFileNameInput" value="index.html" placeholder="index.html" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Uploaded By (Optional)</label>
+                            <input type="text" id="studioAuthorInput" placeholder="Anonymous" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Description</label>
+                            <input type="text" id="studioDescInput" placeholder="What does this code do?" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-3">
+                        <button type="button" onclick="downloadStudioCode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold transition-all">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Download Code</span>
+                        </button>
+                        <button type="button" onclick="publishStudioCode()" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-brand-500/25 transition-all active:scale-95">
+                            <i data-lucide="rocket" class="w-4 h-4"></i>
+                            <span>Publish to Furki Apps</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search, Category Filter & Sorting Controls -->
+        <section class="space-y-4">
+            <div class="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
+                <!-- Category Filter Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0" id="categoryTabs">
+                    <button data-cat="All Files" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-500/20">
                         All Files
                     </button>
-                    <button data-cat="Documents" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
-                        📄 Documents
+                    <button data-cat="Documents" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        Documents
                     </button>
-                    <button data-cat="Media" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
-                        🎬 Media
+                    <button data-cat="Media" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        Media
                     </button>
-                    <button data-cat="Archives" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
-                        🗜️ Archives
+                    <button data-cat="Archives" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        Archives
                     </button>
-                    <button data-cat="Other" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
-                        📦 Other
+                    <button data-cat="Code" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        Code
+                    </button>
+                    <button data-cat="Other" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800">
+                        Other
                     </button>
                 </div>
 
-                <!-- Search and Sort -->
+                <!-- Search Input & Sort Dropdown -->
                 <div class="flex flex-col sm:flex-row gap-3">
                     <div class="relative flex-grow sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="searchInput" placeholder="Search files or authors..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+                        <input type="text" id="searchInput" placeholder="Search file name, description, or uploader..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
                     </div>
-                    <select id="sortSelect" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <select id="sortSelect" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="newest">Newest First</option>
                         <option value="popular">Most Downloaded</option>
                         <option value="name">Name (A-Z)</option>
@@ -253,25 +375,18 @@
             </div>
         </section>
 
-        <!-- Public File Gallery -->
-        <section>
+        <!-- Public File & Code Gallery -->
+        <section id="gallerySection" class="scroll-mt-20">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-bold flex items-center gap-2">
-                    <span>Public File Directory</span>
-                    <span id="visibleCountBadge" class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0</span>
+                    <span>Public Sharing Gallery</span>
+                    <span id="visibleCountBadge" class="text-xs font-mono px-2.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0</span>
                 </h2>
             </div>
 
-            <!-- Loading Skeleton -->
-            <div id="loadingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="h-56 rounded-2xl bg-slate-200/70 dark:bg-slate-900/70 animate-pulse border border-slate-200 dark:border-slate-800"></div>
-                <div class="h-56 rounded-2xl bg-slate-200/70 dark:bg-slate-900/70 animate-pulse border border-slate-200 dark:border-slate-800"></div>
-                <div class="h-56 rounded-2xl bg-slate-200/70 dark:bg-slate-900/70 animate-pulse border border-slate-200 dark:border-slate-800"></div>
-            </div>
-
-            <!-- File Cards Grid -->
-            <div id="filesGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Populated dynamically via JS -->
+            <!-- Cards Grid -->
+            <div id="filesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically populated by JavaScript -->
             </div>
 
             <!-- Empty State -->
@@ -279,8 +394,8 @@
                 <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
                     <i data-lucide="folder-search" class="w-8 h-8"></i>
                 </div>
-                <h3 class="text-lg font-bold mb-1">No matching files found</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Try adjusting your search query or clear active filters.</p>
+                <h3 class="text-lg font-bold mb-1">No matching files or snippets found</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Try another search keyword or reset your active filters.</p>
                 <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition-colors">
                     Reset Filters
                 </button>
@@ -294,67 +409,17 @@
             <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-700 dark:text-slate-300">Furki Apps</span>
                 <span>•</span>
-                <span>Public File Hosting & Sharing Platform</span>
+                <span>Open File & Live Code Sharing Hub</span>
             </div>
             <div>
-                Registered members can upload files • Everyone can download freely.
+                Free one-click downloads, instant file uploads, and live browser code editing with no account required.
             </div>
         </div>
     </footer>
 
-    <!-- AUTHENTICATION MODAL (SIGN UP / LOG IN) -->
-    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
-            <button onclick="closeAuthModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="text-center mb-6">
-                <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/25">
-                    <i data-lucide="user-check" class="w-6 h-6"></i>
-                </div>
-                <h3 id="authModalTitle" class="text-2xl font-extrabold">Create an Account</h3>
-                <p id="authModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Join Furki Apps to start uploading and sharing files.</p>
-            </div>
-
-            <!-- Mode Switcher Tabs -->
-            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 mb-6 border border-slate-200 dark:border-slate-800">
-                <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-bold transition-all">
-                    Log In
-                </button>
-                <button type="button" id="tabSignupBtn" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold transition-all">
-                    Sign Up
-                </button>
-            </div>
-
-            <form id="authForm" class="space-y-4">
-                <div id="usernameFieldGroup">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Username *</label>
-                    <input type="text" id="authUsernameInput" placeholder="e.g. furki_dev" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Email Address *</label>
-                    <input type="email" id="authEmailInput" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Password *</label>
-                    <input type="password" id="authPasswordInput" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-
-                <p id="authErrorMsg" class="hidden text-xs text-rose-500 font-medium bg-rose-500/10 border border-rose-500/20 rounded-xl p-3"></p>
-
-                <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-sm font-bold shadow-lg shadow-brand-500/25 transition-all">
-                    Create Account
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- FILE UPLOAD MODAL -->
-    <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm transition-opacity">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+    <!-- FILE UPLOAD MODAL (NO ACCOUNT REQUIRED) -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto">
             <button onclick="closeUploadModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
@@ -364,19 +429,19 @@
                     <i data-lucide="upload-cloud" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h3 class="text-xl font-bold">Upload New File</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Publishing as <strong id="uploadModalAuthorBadge" class="text-brand-500">Member</strong> • Publicly downloadable</p>
+                    <h3 class="text-xl font-bold">Upload a File</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">No login needed • Published immediately for everyone to download</p>
                 </div>
             </div>
 
             <form id="uploadForm" class="space-y-4">
-                <!-- Drag and Drop Box -->
+                <!-- Dropzone -->
                 <div id="modalDropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50 dark:bg-slate-950/50">
-                    <input type="file" id="fileInput" class="hidden" required>
+                    <input type="file" id="fileInput" class="hidden">
                     <div id="filePlaceholder">
                         <i data-lucide="file-plus-2" class="w-10 h-10 mx-auto mb-2 text-brand-500"></i>
-                        <p class="text-sm font-semibold">Click to browse or drag & drop a file</p>
-                        <p class="text-xs text-slate-400 mt-1">Supports Documents, Media, ZIP Archives, Scripts & more</p>
+                        <p class="text-sm font-semibold">Click to choose a file or drag and drop here</p>
+                        <p class="text-xs text-slate-400 mt-1">Documents, Media, Archives, Code, and any other file format</p>
                     </div>
                     <div id="selectedFileInfo" class="hidden items-center justify-between bg-brand-500/10 border border-brand-500/20 rounded-xl p-3 text-left">
                         <div class="flex items-center gap-3 overflow-hidden">
@@ -395,59 +460,55 @@
                 <!-- File Title -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">File Title *</label>
-                    <input type="text" id="titleInput" required placeholder="e.g. Project Architecture PDF" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="titleInput" required placeholder="e.g. Project Notes or Asset Bundle" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
 
-                <!-- Category -->
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Category</label>
-                    <select id="categoryInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <option value="Documents">📄 Documents</option>
-                        <option value="Media">🎬 Media</option>
-                        <option value="Archives">🗜️ Archives</option>
-                        <option value="Other">📦 Other</option>
-                    </select>
+                <!-- Category & Uploaded By -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Category</label>
+                        <select id="categoryInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="Documents">Documents</option>
+                            <option value="Media">Media</option>
+                            <option value="Archives">Archives</option>
+                            <option value="Code">Code</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Uploaded By (Optional)</label>
+                        <input type="text" id="authorInput" placeholder="Anonymous" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
                 </div>
 
                 <!-- Description -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Description</label>
-                    <textarea id="descInput" rows="3" placeholder="Briefly describe the contents of this file..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
-                </div>
-
-                <!-- Upload Progress Bar -->
-                <div id="uploadProgressContainer" class="hidden space-y-1.5">
-                    <div class="flex justify-between text-xs font-medium">
-                        <span id="uploadProgressText" class="text-brand-500">Publishing file...</span>
-                        <span id="uploadProgressPercent" class="font-mono">0%</span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div id="uploadProgressBar" class="h-full bg-gradient-to-r from-brand-500 to-purple-500 w-0 transition-all duration-300"></div>
-                    </div>
+                    <textarea id="descInput" rows="3" placeholder="Add a short description about this file..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-3">
                     <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                         Cancel
                     </button>
-                    <button type="submit" id="submitUploadBtn" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-sm font-semibold shadow-lg shadow-brand-500/25 transition-all disabled:opacity-50">
+                    <button type="submit" id="submitUploadBtn" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-sm font-semibold shadow-lg shadow-brand-500/25 transition-all">
                         <i data-lucide="send" class="w-4 h-4"></i>
-                        <span>Publish File</span>
+                        <span>Publish Publicly</span>
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- FILE DETAILS MODAL -->
-    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative">
+    <!-- CODE VIEWER / DETAILS MODAL -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto">
             <button onclick="closeDetailModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
             <div id="detailContent">
-                <!-- Populated dynamically via JS -->
+                <!-- Dynamically populated by JavaScript -->
             </div>
         </div>
     </div>
@@ -455,440 +516,479 @@
     <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Firebase SDK & Application Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { 
-            getAuth, 
-            signInAnonymously, 
-            signInWithCustomToken, 
-            createUserWithEmailAndPassword, 
-            signInWithEmailAndPassword, 
-            updateProfile, 
-            signOut, 
-            onAuthStateChanged 
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- Application Logic -->
+    <script>
+        const STORAGE_KEY_FILES = 'furki_apps_files_en_v1';
+        const STORAGE_KEY_THEME = 'furki_apps_theme_en_v1';
 
-        // Global State
         let allFiles = [];
-        let currentCategory = 'All';
+        let currentCategory = 'All Files';
         let searchQuery = '';
         let sortBy = 'newest';
         let selectedFileObj = null;
-        let pendingFileAfterAuth = null;
-        let authMode = 'signup'; // 'login' or 'signup'
-        let registeredMember = null; // Stores logged-in user profile { uid, username, email }
-        
-        let db = null;
-        let auth = null;
-        let firebaseUser = null;
-        let useCloudSync = false;
+        let detailPreviewActive = false;
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'furki-apps-default';
-
-        // IndexedDB Helper for Persistent Large File Blobs & User Accounts
-        const LocalDB = {
-            dbName: 'FurkiAppsStorageV2',
+        // IndexedDB helper for storing binary files across reloads
+        const BlobStore = {
+            dbName: 'FurkiAppsBlobsEnV1',
             async open() {
                 return new Promise((resolve, reject) => {
-                    const req = indexedDB.open(this.dbName, 2);
+                    const req = indexedDB.open(this.dbName, 1);
                     req.onupgradeneeded = (e) => {
                         const idb = e.target.result;
-                        if (!idb.objectStoreNames.contains('files')) {
-                            idb.createObjectStore('files', { keyPath: 'id' });
-                        }
-                        if (!idb.objectStoreNames.contains('users')) {
-                            idb.createObjectStore('users', { keyPath: 'email' });
-                        }
-                        if (!idb.objectStoreNames.contains('session')) {
-                            idb.createObjectStore('session', { keyPath: 'key' });
+                        if (!idb.objectStoreNames.contains('blobs')) {
+                            idb.createObjectStore('blobs', { keyPath: 'id' });
                         }
                     };
                     req.onsuccess = () => resolve(req.result);
                     req.onerror = () => reject(req.error);
                 });
             },
-            async put(storeName, data) {
+            async put(id, blob, fileName, mimeType) {
                 const idb = await this.open();
                 return new Promise((resolve, reject) => {
-                    const tx = idb.transaction(storeName, 'readwrite');
-                    tx.objectStore(storeName).put(data);
+                    const tx = idb.transaction('blobs', 'readwrite');
+                    tx.objectStore('blobs').put({ id, blob, fileName, mimeType });
                     tx.oncomplete = () => resolve();
                     tx.onerror = () => reject(tx.error);
                 });
             },
-            async get(storeName, key) {
+            async get(id) {
                 const idb = await this.open();
                 return new Promise((resolve, reject) => {
-                    const tx = idb.transaction(storeName, 'readonly');
-                    const req = tx.objectStore(storeName).get(key);
+                    const tx = idb.transaction('blobs', 'readonly');
+                    const req = tx.objectStore('blobs').get(id);
                     req.onsuccess = () => resolve(req.result);
                     req.onerror = () => reject(req.error);
                 });
-            },
-            async delete(storeName, key) {
-                const idb = await this.open();
-                return new Promise((resolve, reject) => {
-                    const tx = idb.transaction(storeName, 'readwrite');
-                    tx.objectStore(storeName).delete(key);
-                    tx.oncomplete = () => resolve();
-                    tx.onerror = () => reject(tx.error);
-                });
             }
         };
 
-        // Initial Sample Files (Strictly General Files - No Apps/Games)
-        const SAMPLE_FILES = [
+        // Sample Files & Code Snippets (English)
+        const DEFAULT_FILES = [
             {
-                id: 'sample-doc-1',
-                title: 'Full-Stack Architecture Cheat Sheet 2026',
-                description: 'Comprehensive Markdown guide covering REST APIs, database indexing, caching strategies, and security best practices.',
+                id: 'sample-html-game',
+                title: 'Reflex Target Mini Game (Live HTML)',
+                description: 'Self-contained interactive HTML/CSS/JS reflex game with a live score counter. Inspect the code, run the live preview, or download it.',
+                category: 'Code',
+                author: 'Furki',
+                fileName: 'reflex_game.html',
+                fileSize: 2340,
+                fileType: 'text/html',
+                extension: 'HTML',
+                isCode: true,
+                downloads: 342,
+                createdAt: Date.now() - 1000 * 60 * 60 * 2,
+                codeContent: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { margin:0; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0f172a; color:#f8fafc; font-family:sans-serif; overflow:hidden; }
+  h2 { margin:0 0 8px; color:#38bdf8; }
+  #area { position:relative; width:320px; height:220px; background:#1e293b; border:2px solid #334155; border-radius:16px; overflow:hidden; margin-top:12px; }
+  #target { position:absolute; width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#6366f1,#ec4899); cursor:pointer; box-shadow:0 0 15px #6366f1; transition:0.12s; }
+</style>
+</head>
+<body>
+  <h2>Reflex Target Game</h2>
+  <div>Score: <strong id="score">0</strong></div>
+  <div id="area"><div id="target" style="top:80px;left:130px;"></div></div>
+  <script>
+    let score = 0;
+    const t = document.getElementById('target');
+    const s = document.getElementById('score');
+    t.onclick = () => {
+      score++;
+      s.textContent = score;
+      t.style.left = Math.floor(Math.random() * 270) + 'px';
+      t.style.top = Math.floor(Math.random() * 170) + 'px';
+    };
+  <\/script>
+</body>
+</html>`
+            },
+            {
+                id: 'sample-py-script',
+                title: 'Strong Password & Token Generator (Python)',
+                description: 'Clean Python script using the standard secrets module to generate strong passwords and API tokens.',
+                category: 'Code',
+                author: 'Anonymous',
+                fileName: 'password_generator.py',
+                fileSize: 820,
+                fileType: 'text/x-python',
+                extension: 'PY',
+                isCode: true,
+                downloads: 218,
+                createdAt: Date.now() - 1000 * 60 * 60 * 10,
+                codeContent: `import secrets
+import string
+
+def generate_password(length=16):
+    alphabet = string.ascii_letters + string.digits + "!@#$%^&*"
+    return ''.join(secrets.choice(alphabet) for _ in range(length))
+
+if __name__ == "__main__":
+    print("Furki Apps - Password Generator")
+    for idx in range(3):
+        print(f"Token {idx + 1}:", generate_password(18))`
+            },
+            {
+                id: 'sample-doc-guide',
+                title: 'Static Site Publishing Checklist (Markdown)',
+                description: 'Concise guide covering how to rename your entry file to index.html and publish static projects on GitHub Pages or Vercel.',
                 category: 'Documents',
                 author: 'Furki',
-                fileName: 'Architecture_CheatSheet_2026.md',
-                fileSize: 12480,
+                fileName: 'publishing_checklist.md',
+                fileSize: 980,
                 fileType: 'text/markdown',
                 extension: 'MD',
-                downloads: 412,
-                createdAt: Date.now() - 1000 * 60 * 60 * 4,
-                sampleContent: `# Full-Stack Architecture Cheat Sheet 2026\n\n## 1. API Design\n- Use consistent resource naming and proper HTTP status codes.\n- Implement rate limiting and pagination on list endpoints.\n\n## 2. Database Performance\n- Index frequently queried columns.\n- Avoid N+1 query bottlenecks.\n\nShared publicly on Furki Apps.`
+                isCode: true,
+                downloads: 185,
+                createdAt: Date.now() - 1000 * 60 * 60 * 24,
+                codeContent: `# Furki Apps - Publishing Checklist
+
+## Steps to Publish
+1. Name your main HTML file \`index.html\`.
+2. Create a new public repository or project on your host.
+3. Upload \`index.html\` and enable static hosting.
+4. Share your live URL with anyone.`
             },
             {
-                id: 'sample-media-1',
-                title: 'Abstract Geometric Wallpaper Pack (SVG)',
-                description: 'High-resolution vector artwork ready for desktop backgrounds, presentations, or UI hero sections.',
+                id: 'sample-svg-banner',
+                title: 'Gradient Wave Vector Banner (SVG)',
+                description: 'Scalable vector graphics banner ready for web headers, documentation cards, and presentation slides.',
                 category: 'Media',
-                author: 'DesignLab',
-                fileName: 'Geometric_Aurora_4K.svg',
-                fileSize: 6420,
+                author: 'Studio',
+                fileName: 'wave_banner.svg',
+                fileSize: 790,
                 fileType: 'image/svg+xml',
                 extension: 'SVG',
-                downloads: 289,
-                createdAt: Date.now() - 1000 * 60 * 60 * 18,
-                sampleContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="400" r="240" fill="rgba(255,255,255,0.12)"/><text x="600" y="410" font-family="sans-serif" font-size="36" fill="#ffffff" text-anchor="middle">Furki Apps Vector Art</text></svg>`
+                isCode: true,
+                downloads: 149,
+                createdAt: Date.now() - 1000 * 60 * 60 * 48,
+                codeContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360">
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="360" fill="url(#grad)"/>
+  <circle cx="400" cy="180" r="110" fill="rgba(255,255,255,0.12)"/>
+  <text x="400" y="188" font-family="sans-serif" font-size="28" font-weight="bold" fill="#ffffff" text-anchor="middle">Furki Apps Vector</text>
+</svg>`
             },
             {
-                id: 'sample-archive-1',
-                title: 'Minimal CSS Grid & Flex Starter Kit',
-                description: 'Lightweight boilerplate configuration and utility tokens packaged for rapid prototyping.',
+                id: 'sample-archive-config',
+                title: 'Starter UI Config Preset (JSON)',
+                description: 'Sample JSON configuration object containing theme accents, font stack, and border radius defaults.',
                 category: 'Archives',
-                author: 'Furki',
-                fileName: 'CSS_Starter_Bundle.json',
-                fileSize: 3890,
+                author: 'Anonymous',
+                fileName: 'ui_config_preset.json',
+                fileSize: 540,
                 fileType: 'application/json',
                 extension: 'JSON',
-                downloads: 175,
-                createdAt: Date.now() - 1000 * 60 * 60 * 36,
-                sampleContent: JSON.stringify({
-                    package: "minimal-css-starter",
-                    version: "1.2.0",
-                    author: "Furki",
-                    tokens: { spacing: [4, 8, 16, 24, 32], radius: "12px" }
+                isCode: true,
+                downloads: 94,
+                createdAt: Date.now() - 1000 * 60 * 60 * 72,
+                codeContent: JSON.stringify({
+                    platform: "Furki Apps",
+                    access: "Open / No Account Required",
+                    theme: {
+                        primary: "#6366f1",
+                        accent: "#06b6d4",
+                        fontSans: "Inter",
+                        fontMono: "JetBrains Mono"
+                    }
                 }, null, 2)
-            },
-            {
-                id: 'sample-other-1',
-                title: 'Server Health & Disk Audit Checklist',
-                description: 'Plain-text operational checklist for auditing Linux server logs, SSL certificates, and backup integrity.',
-                category: 'Other',
-                author: 'SysAdminPro',
-                fileName: 'Server_Audit_Checklist.txt',
-                fileSize: 2150,
-                fileType: 'text/plain',
-                extension: 'TXT',
-                downloads: 138,
-                createdAt: Date.now() - 1000 * 60 * 60 * 60,
-                sampleContent: `FURKI APPS - SERVER AUDIT CHECKLIST\n====================================\n[ ] Check disk usage (df -h)\n[ ] Verify SSL certificate expiration\n[ ] Inspect failed SSH login attempts\n[ ] Confirm automated backup timestamps`
             }
         ];
 
+        // Starter Templates for Live Code Editor
+        const STARTER_TEMPLATES = {
+            html: {
+                fileName: 'index.html',
+                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 28px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    button {
+      margin-top: 14px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #6366f1;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #4f46e5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hello from Furki Apps!</h1>
+    <p id="msg">Edit this code and watch the live preview update.</p>
+    <button onclick="document.getElementById('msg').innerText = 'Live preview ran successfully!'">
+      Test Interaction
+    </button>
+  </div>
+</body>
+</html>`
+            },
+            css: {
+                fileName: 'styles.css',
+                code: `/* Furki Apps - Glass Card Styling */
+.glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 24px;
+  color: #f8fafc;
+  transition: transform 0.2s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+}`
+            },
+            javascript: {
+                fileName: 'app.js',
+                code: `// Furki Apps - JavaScript Helper
+function formatFileSize(bytes) {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const index = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  return (bytes / Math.pow(1024, index)).toFixed(1) + ' ' + units[index];
+}
+
+console.log(formatFileSize(2048576));`
+            },
+            python: {
+                fileName: 'script.py',
+                code: `# Furki Apps - Python Script
+def greet(name="Guest"):
+    return f"Welcome to Furki Apps, {name}!"
+
+if __name__ == "__main__":
+    print(greet("Developer"))
+    squares = [n * n for n in range(1, 6)]
+    print("Squares:", squares)`
+            },
+            txt: {
+                fileName: 'notes.txt',
+                code: `FURKI APPS - SHARED NOTE
+========================
+Created directly in the Furki Apps browser editor.
+Anyone can inspect, copy, or download this file with one click.`
+            }
+        };
+
         // Initialize Application
-        async function initApp() {
-            lucide.createIcons();
-            setupTheme();
+        function initApp() {
+            loadTheme();
+            loadFilesFromStorage();
             setupEventListeners();
-
-            allFiles = [...SAMPLE_FILES];
-
-            // Restore saved user session from IndexedDB if present
-            const savedSession = await LocalDB.get('session', 'currentUser');
-            if (savedSession && savedSession.user) {
-                setLoggedInMember(savedSession.user);
-            }
-
-            // Initialize Firebase if environment config exists
-            try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    firebaseUser = auth.currentUser;
-                    useCloudSync = true;
-
-                    // Listen for non-anonymous Firebase user updates if Firebase Email/Password auth is active
-                    onAuthStateChanged(auth, (user) => {
-                        firebaseUser = user;
-                        if (user && !user.isAnonymous && user.email) {
-                            const memberObj = {
-                                uid: user.uid,
-                                username: user.displayName || user.email.split('@')[0],
-                                email: user.email
-                            };
-                            setLoggedInMember(memberObj);
-                        }
-                    });
-
-                    listenToCloudFiles();
-                } else {
-                    finishInitialLoad();
-                }
-            } catch (err) {
-                console.warn("Running in offline-ready local mode:", err);
-                finishInitialLoad();
-            }
-        }
-
-        // Firestore Real-time Listener
-        function listenToCloudFiles() {
-            if (!db || !firebaseUser) return;
-            const publicFilesCol = collection(db, 'artifacts', appId, 'public', 'data', 'furki_files');
-
-            onSnapshot(publicFilesCol, (snapshot) => {
-                const cloudItems = [];
-                snapshot.forEach((docSnap) => {
-                    cloudItems.push({ id: docSnap.id, ...docSnap.data(), isCloud: true });
-                });
-
-                const merged = [...cloudItems, ...SAMPLE_FILES];
-                const uniqueMap = new Map();
-                merged.forEach(item => uniqueMap.set(item.id, item));
-                allFiles = Array.from(uniqueMap.values());
-
-                finishInitialLoad();
-            }, (error) => {
-                console.error("Snapshot listener error:", error);
-                finishInitialLoad();
-            });
-        }
-
-        function finishInitialLoad() {
-            document.getElementById('loadingGrid').classList.add('hidden');
+            loadTemplateStarter();
             updateStats();
             renderFiles();
-        }
-
-        // Set Active Logged-In Member UI
-        function setLoggedInMember(member) {
-            registeredMember = member;
-            document.getElementById('authLoggedOutControls').classList.add('hidden');
-            const loggedInBar = document.getElementById('authLoggedInControls');
-            loggedInBar.classList.remove('hidden');
-            loggedInBar.classList.add('flex');
-
-            document.getElementById('navUsernameDisplay').textContent = member.username;
-            document.getElementById('userAvatarInitial').textContent = (member.username || 'U').charAt(0).toUpperCase();
-            document.getElementById('uploadModalAuthorBadge').textContent = member.username;
-
-            // Update Hero Upload Box copy for logged-in user
-            document.getElementById('heroDropSubtitle').textContent = `Logged in as ${member.username} — Drop any file to publish immediately`;
-            document.getElementById('heroDropBtnText').innerHTML = `<i data-lucide="plus" class="w-3.5 h-3.5"></i> Select File to Upload`;
             lucide.createIcons();
         }
 
-        // Clear Logged-In Member UI
-        window.handleLogout = async function() {
-            registeredMember = null;
-            await LocalDB.delete('session', 'currentUser');
-            
-            if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
-                try {
-                    await signOut(auth);
-                    await signInAnonymously(auth);
-                } catch (e) {
-                    console.warn("Sign out fallback:", e);
+        function loadFilesFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_FILES);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        allFiles = parsed;
+                        return;
+                    }
                 }
+            } catch (e) {
+                console.warn('Could not read saved files:', e);
             }
+            allFiles = [...DEFAULT_FILES];
+            saveFilesToStorage();
+        }
 
-            document.getElementById('authLoggedInControls').classList.add('hidden');
-            document.getElementById('authLoggedInControls').classList.remove('flex');
-            document.getElementById('authLoggedOutControls').classList.remove('hidden');
+        function saveFilesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(allFiles));
+            } catch (e) {
+                console.warn('Could not write to localStorage:', e);
+            }
+        }
 
-            document.getElementById('heroDropSubtitle').textContent = `Sign in to publish files (PDF, ZIP, Media, Docs, etc.)`;
-            document.getElementById('heroDropBtnText').innerHTML = `<i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Sign In to Upload`;
+        function loadTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        // Open / Close Live Code Editor Studio
+        window.toggleCodeStudio = function(forceOpen = null) {
+            const section = document.getElementById('codeStudioSection');
+            const isHidden = section.classList.contains('hidden');
+            const shouldOpen = forceOpen !== null ? forceOpen : isHidden;
+
+            if (shouldOpen) {
+                section.classList.remove('hidden');
+                runCodePreview(false);
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                section.classList.add('hidden');
+            }
             lucide.createIcons();
-
-            showToast('You have been logged out.', 'info');
         };
 
-        // Guarded Upload Trigger (Requires Account)
-        window.handleUploadTrigger = function(preselectedFile = null) {
-            if (!registeredMember) {
-                pendingFileAfterAuth = preselectedFile;
-                openAuthModal('signup');
-                showToast('Please create an account or log in to upload files.', 'info');
+        window.handleLanguageChange = function() {
+            loadTemplateStarter();
+        };
+
+        window.loadTemplateStarter = function() {
+            const lang = document.getElementById('codeLangSelect').value;
+            const tpl = STARTER_TEMPLATES[lang] || STARTER_TEMPLATES.html;
+            document.getElementById('liveCodeInput').value = tpl.code;
+            document.getElementById('studioFileNameInput').value = tpl.fileName;
+            document.getElementById('editorActiveFileLabel').textContent = tpl.fileName;
+            runCodePreview(false);
+        };
+
+        // Run / Refresh Code Preview
+        window.runCodePreview = function(notify = false) {
+            const lang = document.getElementById('codeLangSelect').value;
+            const code = document.getElementById('liveCodeInput').value;
+            const iframe = document.getElementById('livePreviewFrame');
+            const formattedBox = document.getElementById('formattedCodePreview');
+            const paneTitle = document.getElementById('previewPaneTitle');
+            const statusBadge = document.getElementById('previewStatusBadge');
+
+            if (lang === 'html' || lang === 'css' || lang === 'javascript') {
+                iframe.classList.remove('hidden');
+                formattedBox.classList.add('hidden');
+                paneTitle.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5 text-brand-500"></i> Live Browser Preview`;
+                statusBadge.textContent = 'Live Preview';
+
+                if (lang === 'html') {
+                    iframe.srcdoc = code;
+                } else if (lang === 'css') {
+                    iframe.srcdoc = `<!DOCTYPE html><html><head><style>${code}</style></head><body style="font-family:sans-serif;padding:24px;background:#0f172a;color:#f8fafc;"><div class="glass-card"><h2>CSS Preview</h2><p>Your custom CSS rules are applied to this preview card.</p></div></body></html>`;
+                } else {
+                    iframe.srcdoc = `<!DOCTYPE html><html><body style="font-family:monospace;padding:20px;background:#0f172a;color:#38bdf8;"><h3>JavaScript Output</h3><pre id="out" style="color:#a7f3d0;"></pre><script>const origLog = console.log; const out = document.getElementById('out'); console.log = (...args) => { out.textContent += args.join(' ') + '\\n'; origLog(...args); }; try { ${code} } catch (err) { out.style.color = '#fb7185'; out.textContent = err.message; }<\/script></body></html>`;
+                }
+            } else {
+                iframe.classList.add('hidden');
+                formattedBox.classList.remove('hidden');
+                paneTitle.innerHTML = `<i data-lucide="file-code" class="w-3.5 h-3.5 text-cyan-500"></i> Formatted Code Preview (${lang.toUpperCase()})`;
+                statusBadge.textContent = `${code.split('\n').length} Lines`;
+                formattedBox.textContent = code || '// No code entered yet...';
+            }
+
+            lucide.createIcons();
+            if (notify) {
+                showToast('Code preview refreshed.', 'info');
+            }
+        };
+
+        // Download Code Directly from Studio
+        window.downloadStudioCode = function() {
+            const code = document.getElementById('liveCodeInput').value;
+            if (!code.trim()) {
+                showToast('Please write some code before downloading.', 'error');
                 return;
             }
-            openUploadModal(preselectedFile);
+            const fileName = document.getElementById('studioFileNameInput').value.trim() || 'snippet.txt';
+            const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+            triggerBrowserDownload(blob, fileName);
+            showToast(`Downloaded "${fileName}".`, 'success');
         };
 
-        // Authentication Modal Controls
-        window.openAuthModal = function(mode = 'signup') {
-            switchAuthMode(mode);
-            const modal = document.getElementById('authModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.getElementById('authErrorMsg').classList.add('hidden');
-        };
+        // Publish Code to Furki Apps Gallery under Code Category
+        window.publishStudioCode = function() {
+            const code = document.getElementById('liveCodeInput').value;
+            const titleInput = document.getElementById('studioTitleInput').value.trim();
+            const lang = document.getElementById('codeLangSelect').value;
+            const author = document.getElementById('studioAuthorInput').value.trim() || 'Anonymous';
+            const description = document.getElementById('studioDescInput').value.trim();
 
-        window.closeAuthModal = function() {
-            const modal = document.getElementById('authModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.getElementById('authForm').reset();
-            document.getElementById('authErrorMsg').classList.add('hidden');
-        };
-
-        window.switchAuthMode = function(mode) {
-            authMode = mode;
-            const loginBtn = document.getElementById('tabLoginBtn');
-            const signupBtn = document.getElementById('tabSignupBtn');
-            const usernameGroup = document.getElementById('usernameFieldGroup');
-            const usernameInput = document.getElementById('authUsernameInput');
-            const title = document.getElementById('authModalTitle');
-            const subtitle = document.getElementById('authModalSubtitle');
-            const submitBtn = document.getElementById('authSubmitBtn');
-
-            if (mode === 'signup') {
-                signupBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm transition-all';
-                loginBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
-                usernameGroup.classList.remove('hidden');
-                usernameInput.required = true;
-                title.textContent = 'Create an Account';
-                subtitle.textContent = 'Join Furki Apps to start uploading and sharing files.';
-                submitBtn.textContent = 'Create Account';
-            } else {
-                loginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm transition-all';
-                signupBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
-                usernameGroup.classList.add('hidden');
-                usernameInput.required = false;
-                title.textContent = 'Welcome Back';
-                subtitle.textContent = 'Log in to your Furki Apps account to upload files.';
-                submitBtn.textContent = 'Log In';
+            if (!code.trim()) {
+                showToast('Code cannot be empty when publishing.', 'error');
+                return;
             }
+
+            const extMap = { html: 'html', css: 'css', javascript: 'js', python: 'py', txt: 'txt' };
+            const defaultExt = extMap[lang] || 'txt';
+            let fileName = document.getElementById('studioFileNameInput').value.trim() || `snippet.${defaultExt}`;
+            if (!fileName.includes('.')) {
+                fileName += `.${defaultExt}`;
+            }
+
+            const extension = fileName.split('.').pop().toUpperCase();
+            const title = titleInput || fileName.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
+            const byteSize = new Blob([code]).size;
+
+            const newItem = {
+                id: 'code-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+                title,
+                description: description || `Shared ${extension} code snippet created in the browser editor.`,
+                category: 'Code',
+                author,
+                fileName,
+                fileSize: byteSize,
+                fileType: extension === 'HTML' ? 'text/html' : 'text/plain',
+                extension,
+                isCode: true,
+                codeContent: code,
+                downloads: 0,
+                createdAt: Date.now()
+            };
+
+            allFiles.unshift(newItem);
+            saveFilesToStorage();
+            updateStats();
+            renderFiles();
+
+            document.getElementById('studioTitleInput').value = '';
+            document.getElementById('studioDescInput').value = '';
+            showToast(`Published "${title}" to Furki Apps!`, 'success');
         };
 
-        // Handle Account Sign Up & Log In Submission
-        document.getElementById('authForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
-            const password = document.getElementById('authPasswordInput').value;
-            const username = document.getElementById('authUsernameInput').value.trim();
-            const errorEl = document.getElementById('authErrorMsg');
-            const submitBtn = document.getElementById('authSubmitBtn');
-
-            errorEl.classList.add('hidden');
-            submitBtn.disabled = true;
-
-            try {
-                let memberObj = null;
-
-                if (authMode === 'signup') {
-                    if (!username || username.length < 2) {
-                        throw new Error('Please choose a username (at least 2 characters).');
-                    }
-
-                    // Check if account exists locally first
-                    const existingUser = await LocalDB.get('users', email);
-                    if (existingUser) {
-                        throw new Error('An account with this email already exists. Please log in.');
-                    }
-
-                    // Try Firebase Email/Password Creation if enabled, fallback cleanly to LocalDB
-                    let uid = 'user-' + Date.now();
-                    if (auth) {
-                        try {
-                            const cred = await createUserWithEmailAndPassword(auth, email, password);
-                            await updateProfile(cred.user, { displayName: username });
-                            uid = cred.user.uid;
-                        } catch (fbErr) {
-                            if (fbErr.code === 'auth/email-already-in-use') {
-                                throw new Error('This email is already registered. Try logging in.');
-                            }
-                            // If Email/Password provider isn't enabled in Firebase project, store securely in LocalDB
-                        }
-                    }
-
-                    memberObj = { uid, username, email, password };
-                    await LocalDB.put('users', memberObj);
-                    await LocalDB.put('session', { key: 'currentUser', user: { uid, username, email } });
-
-                    setLoggedInMember({ uid, username, email });
-                    closeAuthModal();
-                    showToast(`Welcome to Furki Apps, ${username}!`, 'success');
-
-                } else {
-                    // Log In Mode
-                    const storedUser = await LocalDB.get('users', email);
-                    if (storedUser) {
-                        if (storedUser.password !== password) {
-                            throw new Error('Incorrect password. Please try again.');
-                        }
-                        memberObj = { uid: storedUser.uid, username: storedUser.username, email: storedUser.email };
-                    } else if (auth) {
-                        try {
-                            const cred = await signInWithEmailAndPassword(auth, email, password);
-                            memberObj = {
-                                uid: cred.user.uid,
-                                username: cred.user.displayName || email.split('@')[0],
-                                email: cred.user.email
-                            };
-                        } catch (fbErr) {
-                            throw new Error('Invalid email or password. Please check your credentials or sign up.');
-                        }
-                    } else {
-                        throw new Error('No account found with this email. Please sign up first.');
-                    }
-
-                    await LocalDB.put('session', { key: 'currentUser', user: memberObj });
-                    setLoggedInMember(memberObj);
-                    closeAuthModal();
-                    showToast(`Welcome back, ${memberObj.username}!`, 'success');
-                }
-
-                // If user dragged a file before logging in, open upload modal automatically
-                if (pendingFileAfterAuth) {
-                    const fileToOpen = pendingFileAfterAuth;
-                    pendingFileAfterAuth = null;
-                    openUploadModal(fileToOpen);
-                }
-
-            } catch (err) {
-                errorEl.textContent = err.message || 'Authentication failed.';
-                errorEl.classList.remove('hidden');
-            } finally {
-                submitBtn.disabled = false;
-            }
-        });
-
-        // Render File Cards
+        // Render Gallery Cards
         function renderFiles() {
             const grid = document.getElementById('filesGrid');
             const emptyState = document.getElementById('emptyState');
             const countBadge = document.getElementById('visibleCountBadge');
 
             let filtered = allFiles.filter(file => {
-                const matchesCat = currentCategory === 'All' || file.category === currentCategory;
+                const matchesCat = currentCategory === 'All Files' || file.category === currentCategory;
                 const q = searchQuery.toLowerCase().trim();
-                const matchesSearch = !q || 
+                const matchesSearch = !q ||
                     (file.title && file.title.toLowerCase().includes(q)) ||
                     (file.description && file.description.toLowerCase().includes(q)) ||
                     (file.fileName && file.fileName.toLowerCase().includes(q)) ||
@@ -917,16 +1017,18 @@
             grid.innerHTML = filtered.map(file => {
                 const iconInfo = getCategoryVisuals(file.category);
                 const formattedSize = formatBytes(file.fileSize || 0);
+                const inspectLabel = file.isCode ? 'View Code' : 'Details';
+                const inspectIcon = file.isCode ? 'code-2' : 'eye';
 
                 return `
                 <div class="group relative bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 flex flex-col justify-between hover:border-brand-500/50 dark:hover:border-brand-500/50 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-300">
                     <div>
-                        <!-- Top Row: Icon & Badges -->
+                        <!-- Top Badges -->
                         <div class="flex items-start justify-between gap-3 mb-4">
                             <div class="w-12 h-12 rounded-2xl ${iconInfo.bgClass} ${iconInfo.textClass} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                                 <i data-lucide="${iconInfo.icon}" class="w-6 h-6"></i>
                             </div>
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
                                 <span class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                                     .${escapeHtml(file.extension || 'FILE')}
                                 </span>
@@ -946,11 +1048,11 @@
                     </div>
 
                     <div>
-                        <!-- Meta Info -->
+                        <!-- Metadata Row -->
                         <div class="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800/80">
-                            <div class="flex items-center gap-1 truncate max-w-[55%]">
+                            <div class="flex items-center gap-1.5 truncate max-w-[52%]">
                                 <i data-lucide="user" class="w-3 h-3 shrink-0"></i>
-                                <span class="truncate">${escapeHtml(file.author || 'Member')}</span>
+                                <span class="truncate">${escapeHtml(file.author || 'Anonymous')}</span>
                             </div>
                             <div class="flex items-center gap-2 font-mono">
                                 <span>${formattedSize}</span>
@@ -964,12 +1066,13 @@
 
                         <!-- Action Buttons -->
                         <div class="flex items-center gap-2">
+                            <button onclick="openDetailModal('${file.id}')" class="flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+                                <i data-lucide="${inspectIcon}" class="w-3.5 h-3.5 text-brand-500"></i>
+                                <span>${inspectLabel}</span>
+                            </button>
                             <button onclick="downloadFile('${file.id}')" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-95 text-white text-xs font-semibold shadow-md shadow-brand-500/20 transition-all">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
                                 <span>Download</span>
-                            </button>
-                            <button onclick="openDetailModal('${file.id}')" title="File Details" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
-                                <i data-lucide="info" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
@@ -980,22 +1083,17 @@
             lucide.createIcons();
         }
 
-        // Handle File Upload Submission (Logged-in Users Only)
+        // Upload Form Submission (No Account Required)
         document.getElementById('uploadForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!registeredMember) {
-                closeUploadModal();
-                openAuthModal('login');
-                return;
-            }
             if (!selectedFileObj) {
-                showToast('Please select a file first!', 'error');
+                showToast('Please select a file to upload first.', 'error');
                 return;
             }
 
             const title = document.getElementById('titleInput').value.trim();
             const category = document.getElementById('categoryInput').value;
-            const author = registeredMember.username;
+            const author = document.getElementById('authorInput').value.trim() || 'Anonymous';
             const description = document.getElementById('descInput').value.trim();
 
             if (!title) {
@@ -1004,149 +1102,145 @@
             }
 
             const submitBtn = document.getElementById('submitUploadBtn');
-            const progressContainer = document.getElementById('uploadProgressContainer');
-            const progressBar = document.getElementById('uploadProgressBar');
-            const progressPercent = document.getElementById('uploadProgressPercent');
-
             submitBtn.disabled = true;
-            progressContainer.classList.remove('hidden');
 
             try {
-                progressBar.style.width = '30%';
-                progressPercent.textContent = '30%';
-
                 const fileName = selectedFileObj.name;
                 const extension = fileName.includes('.') ? fileName.split('.').pop().toUpperCase() : 'FILE';
                 const fileSize = selectedFileObj.size;
                 const fileType = selectedFileObj.type || 'application/octet-stream';
-                const newId = 'file-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7);
+                const newId = 'file-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
 
-                // Save full binary blob locally in IndexedDB
-                await LocalDB.put('files', { id: newId, blob: selectedFileObj, fileName, mimeType: fileType });
+                const codeExtensions = ['HTML', 'HTM', 'CSS', 'JS', 'PY', 'TXT', 'MD', 'JSON', 'XML', 'SVG', 'CSV', 'TS', 'SQL', 'SH'];
+                const isCode = codeExtensions.includes(extension) || fileType.startsWith('text/');
+                let codeContent = null;
 
-                progressBar.style.width = '65%';
-                progressPercent.textContent = '65%';
-
-                // Embed files <= 700KB as Base64 for cross-device cloud downloads
-                let base64Data = null;
-                if (fileSize <= 700 * 1024) {
-                    base64Data = await fileToBase64(selectedFileObj);
+                if (isCode && fileSize <= 1024 * 1024) {
+                    codeContent = await selectedFileObj.text();
                 }
 
-                const fileMetadata = {
+                await BlobStore.put(newId, selectedFileObj, fileName, fileType);
+
+                const newEntry = {
+                    id: newId,
                     title,
                     description,
                     category,
                     author,
-                    authorUid: registeredMember.uid,
                     fileName,
                     fileSize,
                     fileType,
                     extension,
+                    isCode,
+                    codeContent,
                     downloads: 0,
-                    createdAt: Date.now(),
-                    localBlobId: newId,
-                    base64Data: base64Data
+                    createdAt: Date.now()
                 };
 
-                if (useCloudSync && db && firebaseUser) {
-                    const publicFilesCol = collection(db, 'artifacts', appId, 'public', 'data', 'furki_files');
-                    await addDoc(publicFilesCol, fileMetadata);
-                } else {
-                    allFiles.unshift({ id: newId, ...fileMetadata });
-                    updateStats();
-                    renderFiles();
-                }
+                allFiles.unshift(newEntry);
+                saveFilesToStorage();
+                updateStats();
+                renderFiles();
 
-                progressBar.style.width = '100%';
-                progressPercent.textContent = '100%';
-
-                setTimeout(() => {
-                    closeUploadModal();
-                    showToast(`"${title}" is now live! Anyone can download it.`, 'success');
-                }, 350);
-
+                closeUploadModal();
+                showToast(`Uploaded "${title}" to Furki Apps!`, 'success');
             } catch (err) {
-                console.error("Upload error:", err);
-                showToast('An error occurred while uploading the file.', 'error');
+                console.error('Upload error:', err);
+                showToast('Could not upload the file.', 'error');
             } finally {
                 submitBtn.disabled = false;
-                setTimeout(() => {
-                    progressContainer.classList.add('hidden');
-                    progressBar.style.width = '0%';
-                }, 500);
             }
         });
 
-        // Public File Download (Available to Everyone)
+        // Instant Browser File Download
         window.downloadFile = async function(fileId) {
             const file = allFiles.find(f => f.id === fileId);
             if (!file) return;
 
             try {
-                showToast(`Downloading "${file.fileName}"...`, 'info');
+                let blobToDownload = null;
 
-                let downloadBlob = null;
-
-                // 1. Check local IndexedDB blob first
-                const lookupId = file.localBlobId || file.id;
-                const storedRecord = await LocalDB.get('files', lookupId);
-                if (storedRecord && storedRecord.blob) {
-                    downloadBlob = storedRecord.blob;
-                }
-                // 2. Check Base64 cloud data
-                else if (file.base64Data) {
-                    downloadBlob = base64ToBlob(file.base64Data, file.fileType);
-                }
-                // 3. Check demo sample content
-                else if (file.sampleContent) {
-                    downloadBlob = new Blob([file.sampleContent], { type: file.fileType || 'text/plain;charset=utf-8' });
-                }
-                // 4. Fallback metadata summary for oversized remote files
-                else {
-                    const fallbackText = `FURKI APPS - FILE SUMMARY\n==========================\nTitle: ${file.title}\nOriginal Filename: ${file.fileName}\nSize: ${formatBytes(file.fileSize)}\nUploaded By: ${file.author}\nDescription: ${file.description}`;
-                    downloadBlob = new Blob([fallbackText], { type: 'text/plain;charset=utf-8' });
+                const storedBlobRecord = await BlobStore.get(file.id);
+                if (storedBlobRecord && storedBlobRecord.blob) {
+                    blobToDownload = storedBlobRecord.blob;
+                } else if (file.codeContent !== null && file.codeContent !== undefined) {
+                    blobToDownload = new Blob([file.codeContent], { type: file.fileType || 'text/plain;charset=utf-8' });
+                } else {
+                    const summary = `FURKI APPS - FILE DETAILS\n=========================\nTitle: ${file.title}\nFile Name: ${file.fileName}\nUploaded By: ${file.author}\nDescription: ${file.description || 'None'}`;
+                    blobToDownload = new Blob([summary], { type: 'text/plain;charset=utf-8' });
                 }
 
-                const url = URL.createObjectURL(downloadBlob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = file.fileName || `${file.title}.bin`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                triggerBrowserDownload(blobToDownload, file.fileName || `${file.title}.txt`);
 
-                // Increment download count
                 file.downloads = (file.downloads || 0) + 1;
+                saveFilesToStorage();
+
                 const countEl = document.getElementById(`dl-count-${file.id}`);
                 if (countEl) countEl.textContent = file.downloads;
                 updateStats();
 
-                if (useCloudSync && db && firebaseUser && file.isCloud) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'furki_files', file.id);
-                    updateDoc(docRef, { downloads: increment(1) }).catch(() => {});
-                }
-
+                showToast(`Downloading "${file.fileName}"...`, 'success');
             } catch (err) {
-                console.error("Download error:", err);
-                showToast('Failed to start download.', 'error');
+                console.error('Download error:', err);
+                showToast('Unable to start download.', 'error');
             }
         };
 
-        // File Details Modal
+        function triggerBrowserDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // Open Code Viewer / Details Modal
         window.openDetailModal = function(fileId) {
             const file = allFiles.find(f => f.id === fileId);
             if (!file) return;
 
+            detailPreviewActive = false;
             const iconInfo = getCategoryVisuals(file.category);
             const modal = document.getElementById('detailModal');
             const content = document.getElementById('detailContent');
+            const isHtmlFile = ['HTML', 'HTM'].includes((file.extension || '').toUpperCase());
+
+            let codeSectionHtml = '';
+            if (file.isCode && file.codeContent) {
+                codeSectionHtml = `
+                    <div class="mb-6 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+                        <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                <i data-lucide="file-code" class="w-4 h-4 text-brand-500"></i>
+                                ${escapeHtml(file.fileName)}
+                            </span>
+                            <div class="flex items-center gap-2">
+                                ${isHtmlFile ? `
+                                <button type="button" id="toggleDetailPreviewBtn" onclick="toggleDetailHtmlPreview('${file.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors">
+                                    <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                                    <span>Live Preview</span>
+                                </button>
+                                ` : ''}
+                                <button type="button" onclick="copyDetailCode('${file.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copy Code</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <pre id="detailCodeRaw" class="p-4 bg-slate-950 text-emerald-300 font-mono text-xs overflow-auto max-h-80 leading-relaxed whitespace-pre-wrap">${escapeHtml(file.codeContent)}</pre>
+                        <iframe id="detailCodeIframe" sandbox="allow-scripts" class="hidden w-full h-80 bg-white border-0"></iframe>
+                    </div>
+                `;
+            }
 
             content.innerHTML = `
-                <div class="flex items-start gap-4 mb-6">
-                    <div class="w-16 h-16 rounded-2xl ${iconInfo.bgClass} ${iconInfo.textClass} flex items-center justify-center shrink-0">
-                        <i data-lucide="${iconInfo.icon}" class="w-8 h-8"></i>
+                <div class="flex items-start gap-4 mb-5 pr-8">
+                    <div class="w-14 h-14 rounded-2xl ${iconInfo.bgClass} ${iconInfo.textClass} flex items-center justify-center shrink-0">
+                        <i data-lucide="${iconInfo.icon}" class="w-7 h-7"></i>
                     </div>
                     <div>
                         <div class="flex items-center gap-2 mb-1">
@@ -1154,40 +1248,40 @@
                             <span class="text-xs font-mono text-slate-400">.${escapeHtml(file.extension || 'FILE')}</span>
                         </div>
                         <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">${escapeHtml(file.title)}</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Uploaded by <strong class="text-slate-700 dark:text-slate-300">${escapeHtml(file.author || 'Member')}</strong></p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Uploaded by <strong class="text-slate-700 dark:text-slate-300">${escapeHtml(file.author || 'Anonymous')}</strong> • ${formatDate(file.createdAt)}</p>
                     </div>
                 </div>
 
-                <div class="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 mb-6 space-y-3">
-                    <div>
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Description</span>
-                        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(file.description || 'No description provided for this file.')}</p>
-                    </div>
-                    
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs">
+                <div class="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 mb-5 space-y-3">
+                    <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(file.description || 'No description provided for this item.')}</p>
+                    <div class="grid grid-cols-3 gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs">
                         <div>
-                            <span class="text-slate-400 block">Filename</span>
-                            <span class="font-mono font-medium truncate block" title="${escapeHtml(file.fileName)}">${escapeHtml(file.fileName)}</span>
+                            <span class="text-slate-400 block">File Name</span>
+                            <span class="font-mono font-medium truncate block">${escapeHtml(file.fileName)}</span>
                         </div>
                         <div>
-                            <span class="text-slate-400 block">File Size</span>
+                            <span class="text-slate-400 block">Size</span>
                             <span class="font-mono font-medium">${formatBytes(file.fileSize || 0)}</span>
                         </div>
                         <div>
-                            <span class="text-slate-400 block">Uploaded On</span>
-                            <span class="font-medium">${formatDate(file.createdAt)}</span>
+                            <span class="text-slate-400 block">Downloads</span>
+                            <span class="font-mono font-semibold text-brand-500">${file.downloads || 0}</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <button onclick="copyShareLink('${escapeHtml(file.title)}')" class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
-                        <i data-lucide="share-2" class="w-4 h-4"></i>
-                        <span>Copy Share Info</span>
+                ${codeSectionHtml}
+
+                <div class="flex flex-col sm:flex-row items-center justify-end gap-3">
+                    ${file.isCode && file.codeContent ? `
+                    <button type="button" onclick="editInStudio('${file.id}')" class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors">
+                        <i data-lucide="edit-3" class="w-4 h-4 text-cyan-500"></i>
+                        <span>Open in Editor</span>
                     </button>
-                    <button onclick="downloadFile('${file.id}'); closeDetailModal();" class="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-sm font-bold shadow-lg shadow-brand-500/25 transition-all">
+                    ` : ''}
+                    <button type="button" onclick="downloadFile('${file.id}'); closeDetailModal();" class="w-full sm:w-auto flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-brand-500/25 transition-all">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Download Now (${file.downloads || 0})</span>
+                        <span>Download (${file.downloads || 0})</span>
                     </button>
                 </div>
             `;
@@ -1201,6 +1295,64 @@
             const modal = document.getElementById('detailModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        };
+
+        window.toggleDetailHtmlPreview = function(fileId) {
+            const file = allFiles.find(f => f.id === fileId);
+            if (!file || !file.codeContent) return;
+
+            const rawPre = document.getElementById('detailCodeRaw');
+            const iframe = document.getElementById('detailCodeIframe');
+            const btn = document.getElementById('toggleDetailPreviewBtn');
+
+            detailPreviewActive = !detailPreviewActive;
+            if (detailPreviewActive) {
+                rawPre.classList.add('hidden');
+                iframe.classList.remove('hidden');
+                iframe.srcdoc = file.codeContent;
+                btn.innerHTML = `<i data-lucide="code-2" class="w-3.5 h-3.5"></i><span>Show Code</span>`;
+            } else {
+                iframe.classList.add('hidden');
+                rawPre.classList.remove('hidden');
+                btn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>Live Preview</span>`;
+            }
+            lucide.createIcons();
+        };
+
+        window.copyDetailCode = function(fileId) {
+            const file = allFiles.find(f => f.id === fileId);
+            if (!file || !file.codeContent) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = file.codeContent;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            showToast('Copied code to clipboard!', 'success');
+        };
+
+        window.editInStudio = function(fileId) {
+            const file = allFiles.find(f => f.id === fileId);
+            if (!file || !file.codeContent) return;
+
+            closeDetailModal();
+            const ext = (file.extension || '').toLowerCase();
+            const langSelect = document.getElementById('codeLangSelect');
+            if (['html', 'htm'].includes(ext)) langSelect.value = 'html';
+            else if (ext === 'css') langSelect.value = 'css';
+            else if (ext === 'js') langSelect.value = 'javascript';
+            else if (ext === 'py') langSelect.value = 'python';
+            else langSelect.value = 'txt';
+
+            document.getElementById('liveCodeInput').value = file.codeContent;
+            document.getElementById('studioTitleInput').value = file.title + ' (Remix)';
+            document.getElementById('studioFileNameInput').value = file.fileName;
+            document.getElementById('editorActiveFileLabel').textContent = file.fileName;
+
+            toggleCodeStudio(true);
+            showToast('Loaded snippet into the live code editor.', 'info');
         };
 
         // Upload Modal Controls
@@ -1233,8 +1385,8 @@
 
             const titleInput = document.getElementById('titleInput');
             if (!titleInput.value) {
-                const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
-                titleInput.value = nameWithoutExt;
+                const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
+                titleInput.value = cleanName;
             }
         }
 
@@ -1250,9 +1402,34 @@
 
         // Event Listeners
         function setupEventListeners() {
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+            });
+
+            const codeTextarea = document.getElementById('liveCodeInput');
+            codeTextarea.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = codeTextarea.selectionStart;
+                    const end = codeTextarea.selectionEnd;
+                    codeTextarea.value = codeTextarea.value.substring(0, start) + '    ' + codeTextarea.value.substring(end);
+                    codeTextarea.selectionStart = codeTextarea.selectionEnd = start + 4;
+                }
+            });
+
+            let liveDebounce = null;
+            codeTextarea.addEventListener('input', () => {
+                clearTimeout(liveDebounce);
+                liveDebounce = setTimeout(() => runCodePreview(false), 350);
+            });
+
+            document.getElementById('studioFileNameInput').addEventListener('input', (e) => {
+                document.getElementById('editorActiveFileLabel').textContent = e.target.value || 'snippet.txt';
+            });
+
             const modalDropZone = document.getElementById('modalDropZone');
             const fileInput = document.getElementById('fileInput');
-
             modalDropZone.addEventListener('click', () => fileInput.click());
             fileInput.addEventListener('change', (e) => {
                 if (e.target.files.length > 0) handleFileSelection(e.target.files[0]);
@@ -1271,12 +1448,9 @@
                 });
             });
             modalDropZone.addEventListener('drop', (e) => {
-                if (e.dataTransfer.files.length > 0) {
-                    handleFileSelection(e.dataTransfer.files[0]);
-                }
+                if (e.dataTransfer.files.length > 0) handleFileSelection(e.dataTransfer.files[0]);
             });
 
-            // Hero Drop Zone (Guards upload behind login)
             const heroDropZone = document.getElementById('heroDropZone');
             ['dragenter', 'dragover'].forEach(evt => {
                 heroDropZone.addEventListener(evt, (e) => {
@@ -1291,12 +1465,9 @@
                 });
             });
             heroDropZone.addEventListener('drop', (e) => {
-                if (e.dataTransfer.files.length > 0) {
-                    handleUploadTrigger(e.dataTransfer.files[0]);
-                }
+                if (e.dataTransfer.files.length > 0) openUploadModal(e.dataTransfer.files[0]);
             });
 
-            // Category Tabs
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.cat-btn').forEach(b => {
@@ -1305,7 +1476,7 @@
                     });
                     btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'font-medium');
                     btn.classList.add('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20', 'font-semibold');
-                    
+
                     currentCategory = btn.dataset.cat;
                     renderFiles();
                 });
@@ -1323,42 +1494,23 @@
         }
 
         window.resetFilters = function() {
-            currentCategory = 'All';
+            currentCategory = 'All Files';
             searchQuery = '';
             sortBy = 'newest';
             document.getElementById('searchInput').value = '';
             document.getElementById('sortSelect').value = 'newest';
-            document.querySelector('.cat-btn[data-cat="All"]').click();
+            document.querySelector('.cat-btn[data-cat="All Files"]').click();
         };
 
         function updateStats() {
             document.getElementById('statTotalFiles').textContent = allFiles.length;
-            const totalDl = allFiles.reduce((acc, item) => acc + (item.downloads || 0), 0);
+            const totalDl = allFiles.reduce((sum, item) => sum + (item.downloads || 0), 0);
             document.getElementById('statTotalDownloads').textContent = totalDl.toLocaleString('en-US');
         }
-
-        function setupTheme() {
-            const toggleBtn = document.getElementById('themeToggle');
-            toggleBtn.addEventListener('click', () => {
-                document.documentElement.classList.toggle('dark');
-            });
-        }
-
-        window.copyShareLink = function(title) {
-            const text = `Download "${title}" for free on Furki Apps!`;
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast('Share text copied to clipboard!', 'success');
-        };
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            
             const colors = {
                 success: 'bg-emerald-600 text-white border-emerald-500',
                 error: 'bg-rose-600 text-white border-rose-500',
@@ -1367,20 +1519,24 @@
 
             toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
             toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-            
             container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
 
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3000);
         }
 
         function getCategoryVisuals(category) {
             switch (category) {
+                case 'Code':
+                    return {
+                        icon: 'code-2',
+                        bgClass: 'bg-brand-500/10',
+                        textClass: 'text-brand-600 dark:text-brand-400',
+                        badgeClass: 'bg-brand-500/10 text-brand-600 dark:text-brand-400'
+                    };
                 case 'Documents':
                     return {
                         icon: 'file-text',
@@ -1398,9 +1554,9 @@
                 case 'Archives':
                     return {
                         icon: 'file-archive',
-                        bgClass: 'bg-brand-500/10',
-                        textClass: 'text-brand-600 dark:text-brand-400',
-                        badgeClass: 'bg-brand-500/10 text-brand-600 dark:text-brand-400'
+                        bgClass: 'bg-emerald-500/10',
+                        textClass: 'text-emerald-600 dark:text-emerald-400',
+                        badgeClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                     };
                 default:
                     return {
@@ -1422,8 +1578,7 @@
 
         function formatDate(timestamp) {
             if (!timestamp) return 'Just now';
-            const date = new Date(timestamp);
-            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            return new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
         }
 
         function escapeHtml(str) {
@@ -1434,26 +1589,6 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
-        }
-
-        function fileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        function base64ToBlob(dataUrl, mimeType) {
-            const parts = dataUrl.split(',');
-            const byteString = atob(parts[1]);
-            const ab = new ArrayBuffer(byteString.length);
-            const ia = new Uint8Array(ab);
-            for (let i = 0; i < byteString.length; i++) {
-                ia[i] = byteString.charCodeAt(i);
-            }
-            return new Blob([ab], { type: mimeType || 'application/octet-stream' });
         }
 
         window.addEventListener('DOMContentLoaded', initApp);
